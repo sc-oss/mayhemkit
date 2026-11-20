@@ -55,15 +55,21 @@ export function similarity(a: string, b: string): number {
   return m === 0 ? 1 : 1 - d / m
 }
 
-/** 在海克斯字典里找最相似项（中英文名都试）。 */
+/** 在海克斯字典里找最相似项（中英文名都试；标题后常跟分类标签，用包含关系兜底）。 */
 export function matchAugment(
   text: string,
   dict: AugmentDictEntry[],
   minSim = 0.6,
 ): { id: number; name: string; confidence: number } | null {
+  const nt = normalize(text)
   let best: { id: number; name: string; confidence: number } | null = null
   for (const e of dict) {
-    const s = Math.max(similarity(text, e.name), similarity(text, e.nameEn))
+    let s = 0
+    for (const n of [normalize(e.name), normalize(e.nameEn)]) {
+      if (!n) continue
+      // 精确命中给 1；OCR 常把标题下方的分类标签一起读进来（如「大腕 伤害」），包含即 0.95
+      s = Math.max(s, nt === n ? 1 : n.length >= 2 && nt.includes(n) ? 0.95 : similarity(nt, n))
+    }
     if (s >= minSim && (!best || s > best.confidence)) {
       best = { id: e.id, name: e.name, confidence: s }
     }

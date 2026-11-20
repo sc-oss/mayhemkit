@@ -66,7 +66,7 @@ function toArrayBuffer(buf: Buffer): ArrayBuffer {
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer
 }
 
-/** 取行中心 y：box 是四角点数组 [[x,y]…] 时求平均，扁平 [x0,y0,x1,y1] 时取 y0/y1 中点。 */
+/** 取行中心 y：box 是四角点数组时求平均；是 Box 对象时取 y + height/2。 */
 function lineY(l: any): number {
   const box = l?.box
   if (Array.isArray(box) && box.length) {
@@ -83,6 +83,11 @@ function lineY(l: any): number {
     } else if (typeof box[1] === 'number' && typeof box[3] === 'number') {
       return (box[1] + box[3]) / 2
     }
+  }
+  if (box && typeof box === 'object') {
+    const y = Number(box.y)
+    const h = Number(box.height)
+    if (Number.isFinite(y)) return Number.isFinite(h) ? y + h / 2 : y
   }
   return 0
 }
@@ -154,7 +159,7 @@ function buildLoadedOcr(paddleOcr: any, onnx: any, sharpMod: any): LoadedOcr {
       return res
         .map((l: any) => ({
           text: String(l.text ?? '').replace(/\s+/g, ' ').trim(),
-          score: Number(l.score ?? 0),
+          score: Number(l.score ?? l.confidence ?? 0),
           y: lineY(l),
         }))
         .filter((l: OcrLine) => l.text)
@@ -232,7 +237,15 @@ async function ocrTitleStrips(frame: CapturedFrame, regions: GateRegion[], ocr: 
   }
 
   const canvas = await sharp({ create: { width: maxW, height: totalH, channels: 4, background: '#ffffff' } })
-    .composite(strips.map((s) => ({ input: s.buffer, left: Math.round((maxW - s.width) / 2), top: s.top })))
+    .composite(
+      strips.map((s) => ({
+        input: s.buffer,
+        // 关键：s.buffer 是原始像素，不是编码图片，必须显式告诉 sharp 它是 raw
+        raw: { width: s.width, height: s.height, channels: 4 },
+        left: Math.round((maxW - s.width) / 2),
+        top: s.top,
+      })),
+    )
     .raw()
     .toBuffer({ resolveWithObject: true })
 

@@ -55,6 +55,10 @@ test('matchAugment 精确与模糊匹配', () => {
 
   // 低于阈值不匹配
   assert.equal(matchAugment('完全不同的东西', dict), null)
+
+  // 标题后带分类标签（OCR 常见），用包含关系兜底
+  assert.equal(matchAugment('亮出你的剑 伤害', dict)?.id, 1134)
+  assert.equal(matchAugment('大腕 伤害', [{ id: 1, name: '大腕', nameEn: 'Big Arm' }])?.id, 1)
 })
 
 test('gateBrightness 区分亮/中/暗区域', () => {
