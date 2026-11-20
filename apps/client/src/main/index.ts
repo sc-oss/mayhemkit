@@ -72,6 +72,8 @@ let status: Status = {
 
 let lastChampionId: number | null = null
 let itemSetWritePending = false
+/** 选人阶段锁定的英雄：对局中 2999 不可用时兜底显示浮窗（与配装去重变量分开）。 */
+let pickedChampionId: number | null = null
 
 function resolveLocale(clientLocale: string | null): Locale {
   const p = prefs().language
@@ -219,9 +221,6 @@ async function previewOverlay(): Promise<void> {
 
 // ---------- LCU 轮询 ----------
 
-/** 记住选人阶段拿到的英雄：对局中 2999 不可用时兜底。 */
-let lastChampionId: number | null = null
-
 /** 浮窗位置：优先游戏窗口；拿不到就退到主屏顶部（避免“窗口永远不 show”）。 */
 function overlayBounds(): { x: number; y: number; width: number; height: number } {  const rect = gameWindowRect()
   if (rect) return { x: rect.x + 40, y: rect.y + 60, width: Math.max(400, rect.width - 80), height: 220 }
@@ -288,7 +287,7 @@ async function pollLcu(): Promise<void> {
   const phase = await lcu.getGameflowPhase(d.auth)
   if (phase === 'ChampSelect') {
     const championId = await lcu.getChampSelectChampion(d.auth)
-    if (championId) lastChampionId = championId
+    if (championId) pickedChampionId = championId
     const meta = championId ? data.championMeta(championId) : null
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: 'champ-select', championId, championName: meta?.name ?? '' })
     if (championId && p.autoBorderless) {
@@ -303,7 +302,7 @@ async function pollLcu(): Promise<void> {
       const liveName = await lcu.getLiveClientChampion()
       if (liveName) championId = data.championIdByName(liveName)
     }
-    if (!championId) championId = lastChampionId
+    if (!championId) championId = pickedChampionId
     const meta = championId ? data.championMeta(championId) : null
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: 'in-game', championId, championName: meta?.name ?? '' })
     if (championId) await pushOverlay(championId, meta?.name ?? '')
