@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 interface Status {
   locale: string
@@ -25,6 +26,7 @@ interface Status {
 }
 
 const api = window.hexvv
+const router = useRouter()
 
 const status = reactive<Status>({
   locale: 'zh-CN',
@@ -181,6 +183,7 @@ onUnmounted(() => off?.())
         <button class="secondary" @click="detectLcu">检测 LCU</button>
         <button class="secondary" @click="selfcheckCapture">自检截图</button>
       </div>
+      <button class="secondary" @click="router.push('/calibrate')">标定三选一区域</button>
       <div v-if="captureInfo" class="muted">{{ captureInfo }}</div>
       <button class="secondary" @click="api.invoke('app:open-logs')">打开日志目录</button>
     </section>

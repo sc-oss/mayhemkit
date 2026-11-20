@@ -2,7 +2,9 @@
   <div class="app">
     <AppHeader />
     <main class="app-main">
-      <NuxtPage />
+      <div class="container">
+        <NuxtPage />
+      </div>
     </main>
     <AppFooter />
   </div>

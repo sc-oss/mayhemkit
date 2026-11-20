@@ -68,3 +68,18 @@ export async function captureScreen(targetWidth = 1920, targetHeight = 1080): Pr
   if (img.isEmpty()) return null
   return { buffer: img.toBitmap(), width: img.getSize().width, height: img.getSize().height }
 }
+
+/** 截屏并返回 PNG（供标定界面展示）。 */
+export async function captureScreenPng(targetWidth = 1920, targetHeight = 1080): Promise<{ png: Buffer; width: number; height: number } | null> {
+  const sources = await desktopCapturer.getSources({
+    types: ['screen'],
+    thumbnailSize: { width: targetWidth, height: targetHeight },
+    fetchWindowIcons: false,
+  })
+  const primary = screen.getPrimaryDisplay().id
+  const src = sources.find((s) => s.display_id === String(primary)) ?? sources[0]
+  if (!src) return null
+  const img = src.thumbnail
+  if (img.isEmpty()) return null
+  return { png: img.toPNG(), width: img.getSize().width, height: img.getSize().height }
+}

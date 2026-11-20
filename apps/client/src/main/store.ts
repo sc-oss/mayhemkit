@@ -4,6 +4,13 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { Locale } from '@mayhemkit/shared'
 
+export interface GateRegionPref {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 export interface Prefs {
   language: 'auto' | Locale
   autoBorderless: boolean
@@ -14,6 +21,8 @@ export interface Prefs {
   licensePublicKey: string
   dataUrl: string
   gameDir: string | null
+  /** 三张海克斯卡标题条的归一化区域（标定后写入，未标定为 null） */
+  titleRegions: GateRegionPref[] | null
 }
 
 const defaults: Prefs = {
@@ -26,6 +35,7 @@ const defaults: Prefs = {
   licensePublicKey: '',
   dataUrl: 'http://127.0.0.1:3000',
   gameDir: null,
+  titleRegions: null,
 }
 
 let cached: Prefs | null = null

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { dict, type Locale } from '@mayhemkit/shared'
 import * as lcu from './lcu'
 import * as data from './data'
-import { captureScreen, gameWindowRect } from './capture'
+import { captureScreen, captureScreenPng, gameWindowRect } from './capture'
 import { createRecognizer, ensureOcr, type RecognitionResult } from './recognizer'
 import * as account from './account'
 import { deviceId, prefs, setPrefs } from './store'
@@ -245,7 +245,7 @@ async function pollLcu(): Promise<void> {
     if (account.getState().entitled && championId) {
       const rect = gameWindowRect()
       const frame = await captureScreen()
-      const res: RecognitionResult = await recognizer.recognize(frame ?? { buffer: Buffer.alloc(0), width: 0, height: 0 }, rect)
+      const res: RecognitionResult = await recognizer.recognize(frame ?? { buffer: Buffer.alloc(0), width: 0, height: 0 }, rect, prefs().titleRegions ?? undefined)
       const hex = await data.loadHeroHex(championId)
       const payload: OverlayPayload = {
         visible: true,
@@ -345,6 +345,11 @@ function registerIpc(): void {
     const frame = await captureScreen()
     const rect = gameWindowRect()
     return frame ? { width: frame.width, height: frame.height, rect } : null
+  })
+  ipcMain.handle('calibrate:capture', async () => {
+    const r = await captureScreenPng()
+    if (!r) return null
+    return { dataUrl: `data:image/png;base64,${r.png.toString('base64')}`, width: r.width, height: r.height }
   })
   ipcMain.handle('lcu:detect', () => {
     const d = lcu.discover(prefs().gameDir)

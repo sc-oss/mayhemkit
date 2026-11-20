@@ -4,6 +4,7 @@ import App from './App.vue'
 import MainView from './views/MainView.vue'
 import OverlayView from './views/OverlayView.vue'
 import SideView from './views/SideView.vue'
+import CalibrateView from './views/CalibrateView.vue'
 import './style.css'
 
 const router = createRouter({
@@ -12,6 +13,7 @@ const router = createRouter({
     { path: '/', component: MainView },
     { path: '/overlay', component: OverlayView },
     { path: '/side', component: SideView },
+    { path: '/calibrate', component: CalibrateView },
   ],
 })
 
