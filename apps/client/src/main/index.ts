@@ -219,12 +219,44 @@ async function previewOverlay(): Promise<void> {
 
 // ---------- LCU 轮询 ----------
 
+/** 对局内浮窗：截屏 → 识别 → 推送（不依赖 LCU 凭据）。 */
+async function pushOverlay(championId: number, championName: string): Promise<void> {
+  const rect = gameWindowRect()
+  const frame = await captureScreen()
+  const res: RecognitionResult = await recognizer.recognize(
+    frame ?? { buffer: Buffer.alloc(0), width: 0, height: 0 },
+    rect,
+    prefs().titleRegions ?? undefined,
+  )
+  const hex = await data.loadHeroHex(championId)
+  const payload: OverlayPayload = {
+    visible: true,
+    preview: false,
+    championId,
+    championName,
+    championStanding: championStanding(championId),
+    cards: buildCards(championId, hex, res.augments.map((a) => a.augmentId)),
+    stage: null,
+  }
+  sendOverlay(payload)
+  if (rect) showOverlay({ x: rect.x + 40, y: rect.y + 60, width: rect.width - 80, height: 220 })
+}
+
 async function pollLcu(): Promise<void> {
   const p = prefs()
   const d = lcu.discover(p.gameDir)
   if (!d.auth) {
-    buildStatus({ lcuConnected: false, lcuBlocked: d.processCount > 0, phase: null, stage: 'disconnected', championId: null })
-    closeOverlays()
+    // 没有 LCU 凭据（常见于权限不足）：仍用 Live Client Data API（2999）兜底对局内浮窗
+    const liveName = await lcu.getLiveClientChampion()
+    const liveId = liveName ? data.championIdByName(liveName) : null
+    if (liveId) {
+      const meta = data.championMeta(liveId)
+      buildStatus({ lcuConnected: false, lcuBlocked: true, phase: 'InProgress', stage: 'in-game', championId: liveId, championName: meta.name })
+      await pushOverlay(liveId, meta.name)
+    } else {
+      buildStatus({ lcuConnected: false, lcuBlocked: d.processCount > 0, phase: null, stage: 'disconnected', championId: null })
+      closeOverlays()
+    }
     broadcast()
     return
   }
@@ -247,25 +279,8 @@ async function pollLcu(): Promise<void> {
     }
     const meta = championId ? data.championMeta(championId) : null
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: 'in-game', championId, championName: meta?.name ?? '' })
-    if (championId) {
-      const rect = gameWindowRect()
-      const frame = await captureScreen()
-      const res: RecognitionResult = await recognizer.recognize(frame ?? { buffer: Buffer.alloc(0), width: 0, height: 0 }, rect, prefs().titleRegions ?? undefined)
-      const hex = await data.loadHeroHex(championId)
-      const payload: OverlayPayload = {
-        visible: true,
-        preview: false,
-        championId,
-        championName: meta?.name ?? '',
-        championStanding: championStanding(championId),
-        cards: buildCards(championId, hex, res.augments.map((a) => a.augmentId)),
-        stage: null,
-      }
-      sendOverlay(payload)
-      if (rect) showOverlay({ x: rect.x + 40, y: rect.y + 60, width: rect.width - 80, height: 220 })
-    } else {
-      closeOverlays()
-    }
+    if (championId) await pushOverlay(championId, meta?.name ?? '')
+    else closeOverlays()
     broadcast()
   } else {
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: phase ?? 'idle' })
