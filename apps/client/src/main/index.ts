@@ -244,8 +244,8 @@ function overlayBounds(): { x: number; y: number; width: number; height: number 
   const width = Math.max(320, Math.round(spanPx * 0.85))
   const cx = ((first + last) / 2) * b.width
   const x = Math.max(b.x, Math.round(b.x + cx - width / 2))
-  // 浮窗底边贴在卡片顶端（比之前低半个高度）
-  const y = Math.max(b.y, Math.round(b.y + cardTop * b.height - height))
+  // 浮窗底边贴卡片顶端，再上移 30px
+  const y = Math.max(b.y, Math.round(b.y + cardTop * b.height - height - 30))
   return { x, y, width, height }
 }
 
