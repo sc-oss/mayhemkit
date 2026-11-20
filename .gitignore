@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.nuxt/
+.output/
+release/
+*.local
+*.log
+.DS_Store
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+coverage/
+
+# 生成/下载的数据与密钥（可用 scripts/ 重新生成；含 api 私钥，绝不能提交）
+data/
+# Electron 构建产物与 OCR 模型（可用 scripts/fetch-ocr-models.mts 重新下载）
+out/
+apps/client/resources/paddleocr/

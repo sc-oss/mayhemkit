@@ -1,0 +1,67 @@
+:root {
+  --bg: #0e141b;
+  --panel: #16202c;
+  --panel-2: #1d2a3a;
+  --text: #e6edf3;
+  --muted: #8b98a5;
+  --accent: #3a6bd9;
+  --accent-2: #4f8cff;
+  --gold: #e0b45c;
+  --good: #3fb27f;
+  --bad: #d95a5a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: 14px;
+}
+
+body {
+  background: var(--bg);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  background: var(--accent);
+  color: #fff;
+}
+
+button.secondary {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+input {
+  background: var(--panel-2);
+  border: 1px solid #2a3848;
+  color: var(--text);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  width: 100%;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.card {
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 14px;
+}

@@ -1,0 +1,173 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+
+interface Card {
+  slot: number
+  augmentId: number
+  name: string
+  rarity: string
+  rank: number | null
+  tier: string | null
+  pick: number | null
+  winRate: number | null
+  games: number | null
+  lowSample: boolean
+  recommended: boolean
+}
+
+interface Payload {
+  visible: boolean
+  preview: boolean
+  championId: number | null
+  championName: string
+  championStanding: { winRate: number; rank: number; total: number; tier: string } | null
+  cards: Card[]
+  stage: number | null
+}
+
+const payload = ref<Payload | null>(null)
+let off: (() => void) | null = null
+
+function tint(id: number): string {
+  const hue = (id * 47) % 360
+  return `hsl(${hue}, 55%, 42%)`
+}
+
+function pickPct(n: number | null): string {
+  return n == null ? '' : `${(n * 100).toFixed(1)}%`
+}
+
+onMounted(() => {
+  off = window.hexvv.on('overlay:changed', (p) => (payload.value = p as Payload))
+})
+onUnmounted(() => off?.())
+</script>
+
+<template>
+  <div class="overlay" v-if="payload?.visible">
+    <div class="champ">
+      <span class="cname">{{ payload.championName }}</span>
+      <span v-if="payload.championStanding" class="crank">
+        胜率 {{ (payload.championStanding.winRate * 100).toFixed(1) }}% · #{{ payload.championStanding.rank }}/{{ payload.championStanding.total }}
+      </span>
+    </div>
+    <div class="cards">
+      <div
+        v-for="c in payload.cards"
+        :key="c.slot"
+        class="card"
+        :class="{ rec: c.recommended }"
+      >
+        <div class="tile" :style="{ background: tint(c.augmentId) }">{{ c.name.slice(0, 2) }}</div>
+        <div class="meta">
+          <div class="name">{{ c.name }}</div>
+          <div v-if="c.winRate != null" class="wr">{{ (c.winRate * 100).toFixed(1) }}%</div>
+          <div v-else class="wr small">胜率暂无</div>
+          <div class="rank">
+            <span v-if="c.rank != null" class="tier">{{ c.tier }}</span>
+            <span v-if="c.rank != null">#{{ c.rank }}</span>
+            <span v-else>—</span>
+          </div>
+          <div class="sub">
+            <span v-if="c.pick != null">选取 {{ pickPct(c.pick) }}</span>
+            <span v-if="c.games != null"> · {{ c.games }}局</span>
+            <span v-if="c.lowSample" class="low">样本少</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style>
+html,
+body {
+  background: transparent !important;
+  overflow: hidden;
+}
+</style>
+
+<style scoped>
+.overlay {
+  padding: 12px;
+  user-select: none;
+}
+.champ {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.cname {
+  font-weight: 700;
+  font-size: 15px;
+  color: #e6edf3;
+  text-shadow: 0 1px 4px #000;
+}
+.crank {
+  color: var(--gold);
+  font-size: 12px;
+}
+.cards {
+  display: flex;
+  gap: 10px;
+}
+.card {
+  display: flex;
+  gap: 8px;
+  background: rgba(14, 20, 27, 0.9);
+  border-radius: 10px;
+  padding: 8px;
+  width: 200px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.card.rec {
+  border-color: var(--gold);
+}
+.tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  flex: none;
+}
+.meta {
+  min-width: 0;
+}
+.name {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wr {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--good);
+  line-height: 1.1;
+}
+.wr.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rank {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+.tier {
+  color: var(--gold);
+  margin-right: 4px;
+}
+.sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+.low {
+  color: var(--gold);
+  margin-left: 4px;
+}
+</style>

@@ -1,0 +1,37 @@
+{
+  "name": "@mayhemkit/client",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && vue-tsc -p tsconfig.web.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "preview": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder"
+  },
+  "dependencies": {
+    "@mayhemkit/account": "^0.1.0",
+    "@mayhemkit/capture": "^0.1.0",
+    "@mayhemkit/shared": "^0.1.0",
+    "@mayhemkit/stats": "^0.1.0",
+    "@mayhemkit/tencent": "^0.1.0",
+    "electron-store": "^10.0.0",
+    "electron-updater": "^6.3.9",
+    "onnxruntime-node": "^1.31.1",
+    "paddleocr": "^1.2.1",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "typescript": "^5.6.3",
+    "vue": "^3.5.13",
+    "vue-router": "^4.4.5",
+    "vue-tsc": "^2.1.10"
+  }
+}

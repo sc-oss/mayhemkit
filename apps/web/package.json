@@ -1,0 +1,23 @@
+{
+  "name": "@mayhemkit/web",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "typecheck": "nuxi typecheck"
+  },
+  "dependencies": {
+    "@mayhemkit/shared": "^0.1.0",
+    "@mayhemkit/stats": "^0.1.0",
+    "@mayhemkit/tencent": "^0.1.0",
+    "nuxt": "^3.14.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vue-tsc": "^2.1.10"
+  }
+}
