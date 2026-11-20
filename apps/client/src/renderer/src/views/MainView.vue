@@ -43,7 +43,7 @@ const status = reactive<Status>({
   recognizerReady: false,
 })
 
-const form = reactive({ name: '', password: '', code: '', apiBase: '', publicKey: '', language: 'auto' })
+const form = reactive({ name: '', password: '', code: '', apiBase: '', publicKey: '', language: 'auto', gameDir: '' })
 const busy = ref(false)
 const message = ref('')
 const captureInfo = ref('')
@@ -60,6 +60,7 @@ async function loadPrefs() {
   form.apiBase = String(p.apiBase ?? '')
   form.publicKey = String(p.licensePublicKey ?? '')
   form.language = String(p.language ?? 'auto')
+  form.gameDir = String(p.gameDir ?? '')
 }
 
 async function act(fn: () => Promise<unknown>) {
@@ -91,7 +92,15 @@ async function fixWindowMode(): Promise<void> {
 }
 
 async function detectLcu(): Promise<void> {
-  captureInfo.value = JSON.stringify(await api.invoke('lcu:detect'))
+  const d = (await api.invoke('lcu:detect')) as { authFound: boolean; gameDir: string | null; processCount: number; commandLineOk: boolean }
+  captureInfo.value = `进程数 ${d.processCount} · 命令行可读 ${d.commandLineOk ? '是' : '否'} · 凭据 ${d.authFound ? '已获取 ✓' : '未获取 ✗'} · 目录 ${d.gameDir ?? '未知'}`
+}
+
+function saveGameDir(): void {
+  const g = form.gameDir.trim()
+  savePref({ gameDir: g || null })
+  message.value = g ? '游戏目录已保存，点「检测 LCU」验证' : '已清空游戏目录，恢复自动检测'
+  void refreshStatus()
 }
 
 async function selfcheckCapture(): Promise<void> {
@@ -175,6 +184,11 @@ onUnmounted(() => off?.())
 
     <section class="card">
       <h3>工具</h3>
+      <label class="muted">游戏目录（含 lockfile 的 LoL 安装目录；提示“读不到凭据”时填这里）</label>
+      <div class="inline">
+        <input v-model="form.gameDir" placeholder="C:\Riot Games\League of Legends" />
+        <button class="secondary" @click="saveGameDir">保存</button>
+      </div>
       <div class="grid">
         <button @click="previewOverlay">预览浮窗</button>
         <button class="secondary" @click="fixWindowMode">改成无边框</button>
@@ -250,6 +264,15 @@ h3 {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 8px;
+}
+.inline {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.inline input {
+  flex: 1;
+  min-width: 0;
 }
 .field {
   display: block;
