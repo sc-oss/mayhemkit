@@ -125,7 +125,8 @@ body {
   background: rgba(14, 20, 27, 0.9);
   border-radius: 10px;
   padding: 8px;
-  width: 200px;
+  flex: 1;
+  min-width: 0;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .card.rec {

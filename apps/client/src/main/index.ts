@@ -229,13 +229,16 @@ async function previewOverlay(): Promise<void> {
 function overlayBounds(): { x: number; y: number; width: number; height: number } {
   const regions = prefs().titleRegions ?? DEFAULT_TITLE_REGIONS
   const b = screen.getPrimaryDisplay().bounds
-  const minX = Math.min(...regions.map((r) => r.x))
-  const maxX = Math.max(...regions.map((r) => r.x + r.w))
+  // 用 3 个区域的中心点算列宽，窗口正好覆盖“中间列 + 左右各半列”，让 3 个条目对准 3 张卡
+  const centers = regions.map((r) => r.x + r.w / 2)
+  const first = centers[0] ?? 0.5
+  const last = centers[centers.length - 1] ?? 0.5
+  const colW = centers.length > 1 ? (last - first) / (centers.length - 1) : 0.2
   const minY = Math.min(...regions.map((r) => r.y))
-  const height = 170
-  const width = Math.max(360, Math.round((maxX - minX) * b.width))
-  const x = Math.max(b.x, Math.round(b.x + minX * b.width))
-  const y = Math.max(b.y, Math.round(b.y + minY * b.height - height - 8))
+  const height = 150
+  const width = Math.max(360, Math.round((last - first + colW) * b.width))
+  const x = Math.max(b.x, Math.round(b.x + (first - colW / 2) * b.width))
+  const y = Math.max(b.y, Math.round(b.y + minY * b.height - height - 6))
   return { x, y, width, height }
 }
 
