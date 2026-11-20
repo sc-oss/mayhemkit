@@ -219,9 +219,11 @@ async function previewOverlay(): Promise<void> {
 
 // ---------- LCU 轮询 ----------
 
+/** 记住选人阶段拿到的英雄：对局中 2999 不可用时兜底。 */
+let lastChampionId: number | null = null
+
 /** 浮窗位置：优先游戏窗口；拿不到就退到主屏顶部（避免“窗口永远不 show”）。 */
-function overlayBounds(): { x: number; y: number; width: number; height: number } {
-  const rect = gameWindowRect()
+function overlayBounds(): { x: number; y: number; width: number; height: number } {  const rect = gameWindowRect()
   if (rect) return { x: rect.x + 40, y: rect.y + 60, width: Math.max(400, rect.width - 80), height: 220 }
   const b = screen.getPrimaryDisplay().bounds
   return { x: b.x + 40, y: b.y + 60, width: Math.max(400, b.width - 80), height: 220 }
@@ -250,6 +252,21 @@ async function pushOverlay(championId: number, championName: string): Promise<vo
   showOverlay(overlayBounds())
 }
 
+/** 对局中但没识别出英雄：也显示一条，至少证明浮窗活着（便于排查）。 */
+function pushPlainOverlay(text: string): void {
+  const payload: OverlayPayload = {
+    visible: true,
+    preview: false,
+    championId: null,
+    championName: text,
+    championStanding: null,
+    cards: [],
+    stage: null,
+  }
+  sendOverlay(payload)
+  showOverlay(overlayBounds())
+}
+
 async function pollLcu(): Promise<void> {
   const p = prefs()
   const d = lcu.discover(p.gameDir)
@@ -271,6 +288,7 @@ async function pollLcu(): Promise<void> {
   const phase = await lcu.getGameflowPhase(d.auth)
   if (phase === 'ChampSelect') {
     const championId = await lcu.getChampSelectChampion(d.auth)
+    if (championId) lastChampionId = championId
     const meta = championId ? data.championMeta(championId) : null
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: 'champ-select', championId, championName: meta?.name ?? '' })
     if (championId && p.autoBorderless) {
@@ -285,10 +303,11 @@ async function pollLcu(): Promise<void> {
       const liveName = await lcu.getLiveClientChampion()
       if (liveName) championId = data.championIdByName(liveName)
     }
+    if (!championId) championId = lastChampionId
     const meta = championId ? data.championMeta(championId) : null
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: 'in-game', championId, championName: meta?.name ?? '' })
     if (championId) await pushOverlay(championId, meta?.name ?? '')
-    else closeOverlays()
+    else pushPlainOverlay('对局中 · 英雄未识别（2999 不可用）')
     broadcast()
   } else {
     // 阶段为 "None"/"GameStart"/null 等：再用 Live Client Data 兜底判断是否真在对局
