@@ -291,8 +291,17 @@ async function pollLcu(): Promise<void> {
     else closeOverlays()
     broadcast()
   } else {
-    buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: phase ?? 'idle' })
-    closeOverlays()
+    // 阶段为 "None"/"GameStart"/null 等：再用 Live Client Data 兜底判断是否真在对局
+    const liveName = await lcu.getLiveClientChampion()
+    const liveId = liveName ? data.championIdByName(liveName) : null
+    if (liveId) {
+      const meta = data.championMeta(liveId)
+      buildStatus({ lcuConnected: true, lcuBlocked: false, phase: 'InProgress', stage: 'in-game', championId: liveId, championName: meta.name })
+      await pushOverlay(liveId, meta.name)
+    } else {
+      buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: phase ?? 'idle' })
+      closeOverlays()
+    }
     broadcast()
   }
 }
