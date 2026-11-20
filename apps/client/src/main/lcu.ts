@@ -63,6 +63,19 @@ export function fromLockfile(gameDir: string | null): LcuAuth | null {
 
 /** LCU 发现：进程命令行 → lockfile → 手动目录，逐级回退 */
 export function discover(gameDirHint: string | null): LcuDiscovery {
+  const now = Date.now()
+  if (discoverCache && discoverCache.hint === gameDirHint && now - discoverCache.at < 15000) {
+    return discoverCache.result
+  }
+  const result = doDiscover(gameDirHint)
+  discoverCache = { at: now, hint: gameDirHint, result }
+  return result
+}
+
+/** 进程查询要跑 PowerShell，很重；缓存 15 秒，避免每 1.5 秒都启一次。 */
+let discoverCache: { at: number; hint: string | null; result: LcuDiscovery } | null = null
+
+function doDiscover(gameDirHint: string | null): LcuDiscovery {
   const out = runPs(PS_QUERY)
   let processCount = 0
   let commandLineOk = false

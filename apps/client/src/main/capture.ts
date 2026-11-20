@@ -30,6 +30,17 @@ const WINRECT_PS = [
 
 /** 用 user32 GetWindowRect 拿游戏窗口矩形（比 screen 更准，供浮窗定位） */
 export function gameWindowRect(): Rect | null {
+  const now = Date.now()
+  if (rectCache && now - rectCache.at < 8000) return rectCache.rect
+  const rect = queryGameWindowRect()
+  rectCache = { at: now, rect }
+  return rect
+}
+
+/** 每次查都要跑 PowerShell，很重；缓存 8 秒。 */
+let rectCache: { at: number; rect: Rect | null } | null = null
+
+function queryGameWindowRect(): Rect | null {
   const out = (
     spawnSync(
       'powershell.exe',
