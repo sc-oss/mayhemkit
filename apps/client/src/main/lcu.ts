@@ -215,14 +215,27 @@ function liveRequest(path: string, timeoutMs = 1500): Promise<Record<string, any
   })
 }
 
-/** 对局进行中，从 Live Client Data API 取本地玩家英雄名（英文名，如 "Yasuo"）。 */
+/** 对局进行中，从 Live Client Data API 取本地玩家英雄名（优先 rawChampionName 的英文 alias）。 */
 export async function getLiveClientChampion(): Promise<string | null> {
   const data = await liveRequest('/liveclientdata/allgamedata')
   if (!data) return null
   const players = Array.isArray(data.allPlayers) ? (data.allPlayers as Array<Record<string, any>>) : []
   if (!players.length) return null
-  const summoner = typeof data.activePlayer?.summonerName === 'string' ? data.activePlayer.summonerName : null
-  const me = summoner ? players.find((p) => p.summonerName === summoner) : null
-  const player = me ?? players[0]
-  return typeof player?.championName === 'string' && player.championName ? player.championName : null
+  const ap = data.activePlayer ?? {}
+  const summoner = typeof ap.summonerName === 'string' ? ap.summonerName : null
+  const riotId = typeof ap.riotId === 'string' ? ap.riotId : null
+  const gameName = typeof ap.riotIdGameName === 'string' ? ap.riotIdGameName : null
+  const me =
+    players.find(
+      (p) =>
+        (summoner && p.summonerName === summoner) ||
+        (riotId && p.riotId === riotId) ||
+        (gameName && p.riotIdGameName === gameName),
+    ) ?? players[0]
+  if (!me) return null
+  // rawChampionName 形如 game_character_displayname_Heimerdinger，后缀是稳定的英文 alias
+  const raw = typeof me.rawChampionName === 'string' ? me.rawChampionName : ''
+  const alias = raw.replace(/^game_character_displayname_/, '')
+  if (alias) return alias
+  return typeof me.championName === 'string' && me.championName ? me.championName : null
 }

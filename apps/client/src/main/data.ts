@@ -131,12 +131,12 @@ export function championMeta(id: number): ChampionMeta {
   return { id, name: `英雄 ${id}`, nameEn: `Champion ${id}`, alias: `champion-${id}`, title: '', titleEn: '', roles: [], iconUrl: `color:${id}` }
 }
 
-/** 按英雄名（中文名 / 英文 alias，忽略大小写）反查 champion id。 */
+/** 按英雄名（中文名 / 英文 alias / 称号 nick，忽略大小写）反查 champion id。 */
 export function championIdByName(name: string): number | null {
   if (!dataset || !name) return null
   const n = name.trim().toLowerCase()
   for (const h of Object.values(dataset.heroes)) {
-    if (h.name.toLowerCase() === n || h.alias.toLowerCase() === n) {
+    if (h.name.toLowerCase() === n || h.alias.toLowerCase() === n || h.nick.toLowerCase() === n) {
       return Number(h.id)
     }
   }
