@@ -238,7 +238,7 @@ function overlayBounds(): { x: number; y: number; width: number; height: number 
   const minY = Math.min(...regions.map((r) => r.y))
   const titleH = Math.max(...regions.map((r) => r.h))
   const cardTop = Math.max(0.02, minY - titleH * 3)
-  const height = 120
+  const height = 100
   // 宽度收窄 15%，仍以 3 张卡的中线居中
   const spanPx = (last - first + colW) * b.width
   const width = Math.max(320, Math.round(spanPx * 0.85))
