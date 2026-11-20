@@ -103,6 +103,7 @@ body {
   display: flex;
   gap: 8px;
   align-items: baseline;
+  justify-content: center;
   margin-bottom: 4px;
 }
 .cname {
@@ -122,6 +123,7 @@ body {
 .card {
   display: flex;
   gap: 6px;
+  align-items: center;
   background: rgba(14, 20, 27, 0.92);
   border-radius: 10px;
   padding: 6px 8px;
@@ -145,6 +147,8 @@ body {
 }
 .meta {
   min-width: 0;
+  flex: 1;
+  text-align: center;
 }
 .name {
   font-size: 12px;
