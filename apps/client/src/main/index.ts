@@ -322,7 +322,7 @@ async function pollLcu(): Promise<void> {
     const meta = championId ? data.championMeta(championId) : null
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: 'in-game', championId, championName: meta?.name ?? '' })
     if (championId) await pushOverlay(championId, meta?.name ?? '')
-    else pushPlainOverlay('对局中 · 英雄未识别（2999 不可用）')
+    else closeOverlays()
     broadcast()
   } else {
     // 阶段为 "None"/"GameStart"/null 等：再用 Live Client Data 兜底判断是否真在对局
