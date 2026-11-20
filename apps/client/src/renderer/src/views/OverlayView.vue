@@ -118,7 +118,7 @@ body {
 }
 .cards {
   display: flex;
-  gap: 145px;
+  gap: 150px;
 }
 .card {
   display: flex;
