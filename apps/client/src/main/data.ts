@@ -83,6 +83,10 @@ function aramhexCandidates(): string[] {
   return [
     process.env.HEXVV_ARAMHEX_PATH,
     join(process.cwd(), 'data/bundle/aramhex.json'),
+    // dev 模式 cwd 是 apps/client，bundle 在仓库根 data/ 下
+    join(process.cwd(), '../../data/bundle/aramhex.json'),
+    // 打包后 __dirname 是 apps/client/out/main
+    join(__dirname, '../../../data/bundle/aramhex.json'),
     join(app.getPath('userData'), 'aramhex.json'),
   ].filter(Boolean) as string[]
 }

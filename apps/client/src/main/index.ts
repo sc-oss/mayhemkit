@@ -234,11 +234,14 @@ function overlayBounds(): { x: number; y: number; width: number; height: number 
   const first = centers[0] ?? 0.5
   const last = centers[centers.length - 1] ?? 0.5
   const colW = centers.length > 1 ? (last - first) / (centers.length - 1) : 0.2
+  // 抬高：卡片顶端约在标题条上方 3 倍标题高度处，浮窗底边贴卡片顶端
   const minY = Math.min(...regions.map((r) => r.y))
-  const height = 150
+  const titleH = Math.max(...regions.map((r) => r.h))
+  const cardTop = Math.max(0.02, minY - titleH * 3)
+  const height = 120
   const width = Math.max(360, Math.round((last - first + colW) * b.width))
   const x = Math.max(b.x, Math.round(b.x + (first - colW / 2) * b.width))
-  const y = Math.max(b.y, Math.round(b.y + minY * b.height - height - 6))
+  const y = Math.max(b.y, Math.round(b.y + cardTop * b.height - height))
   return { x, y, width, height }
 }
 
