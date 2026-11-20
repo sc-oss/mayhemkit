@@ -222,42 +222,48 @@ async function previewOverlay(): Promise<void> {
 
 // ---------- LCU 轮询 ----------
 
-/** 浮窗位置：优先游戏窗口；拿不到就退到主屏顶部（避免“窗口永远不 show”）。 */
-function overlayBounds(): { x: number; y: number; width: number; height: number } {  const rect = gameWindowRect()
-  if (rect) return { x: rect.x + 40, y: rect.y + 60, width: Math.max(400, rect.width - 80), height: 220 }
+/**
+ * 浮窗位置：用标定区域算 3 张卡的水平跨度，把浮窗放在卡片标题条正上方。
+ * 区域是相对整屏截图的归一化坐标，所以基准用主屏 bounds。
+ */
+function overlayBounds(): { x: number; y: number; width: number; height: number } {
+  const regions = prefs().titleRegions ?? DEFAULT_TITLE_REGIONS
   const b = screen.getPrimaryDisplay().bounds
-  return { x: b.x + 40, y: b.y + 60, width: Math.max(400, b.width - 80), height: 220 }
+  const minX = Math.min(...regions.map((r) => r.x))
+  const maxX = Math.max(...regions.map((r) => r.x + r.w))
+  const minY = Math.min(...regions.map((r) => r.y))
+  const height = 170
+  const width = Math.max(360, Math.round((maxX - minX) * b.width))
+  const x = Math.max(b.x, Math.round(b.x + minX * b.width))
+  const y = Math.max(b.y, Math.round(b.y + minY * b.height - height - 8))
+  return { x, y, width, height }
 }
 
-/** 浮窗刷新节流：截屏 + OCR 很重，最多每 2.5 秒做一次。 */
-let lastOverlayAt = 0
-let lastOverlayPayload: OverlayPayload | null = null
-
-/** 对局内浮窗：截屏 → 识别 → 推送（不依赖 LCU 凭据）。 */
+/** 对局内浮窗：截屏 → 识别 → 只在识别到 3 张卡时显示，否则隐藏。 */
 async function pushOverlay(championId: number, championName: string): Promise<void> {
-  const now = Date.now()
-  const needRefresh = now - lastOverlayAt > 2500 || lastOverlayPayload?.championId !== championId
-  if (needRefresh) {
-    const rect = gameWindowRect()
-    const frame = await captureScreen()
-    const res: RecognitionResult = await recognizer.recognize(
-      frame ?? { buffer: Buffer.alloc(0), width: 0, height: 0 },
-      rect,
-      prefs().titleRegions ?? undefined,
-    )
-    const hex = await data.loadHeroHex(championId)
-    lastOverlayPayload = {
-      visible: true,
-      preview: false,
-      championId,
-      championName,
-      championStanding: championStanding(championId),
-      cards: buildCards(championId, hex, res.augments.map((a) => a.augmentId)),
-      stage: null,
-    }
-    lastOverlayAt = now
+  const rect = gameWindowRect()
+  const frame = await captureScreen()
+  const res: RecognitionResult = await recognizer.recognize(
+    frame ?? { buffer: Buffer.alloc(0), width: 0, height: 0 },
+    rect,
+    prefs().titleRegions ?? undefined,
+  )
+  if (res.augments.length === 0) {
+    // 不在三选一（或识别不到卡片）：收起浮窗，避免残留“推荐”
+    closeOverlays()
+    return
   }
-  if (lastOverlayPayload) sendOverlay(lastOverlayPayload)
+  const hex = await data.loadHeroHex(championId)
+  const payload: OverlayPayload = {
+    visible: true,
+    preview: false,
+    championId,
+    championName,
+    championStanding: championStanding(championId),
+    cards: buildCards(championId, hex, res.augments.map((a) => a.augmentId)),
+    stage: null,
+  }
+  sendOverlay(payload)
   showOverlay(overlayBounds())
 }
 
