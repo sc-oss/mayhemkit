@@ -96,25 +96,25 @@ body {
 
 <style scoped>
 .overlay {
-  padding: 2px 12px;
+  padding: 6px 12px;
   user-select: none;
 }
 .champ {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: baseline;
   justify-content: center;
-  margin-bottom: 0;
+  margin-bottom: 4px;
 }
 .cname {
   font-weight: 700;
-  font-size: 10px;
+  font-size: 13px;
   color: #e6edf3;
   text-shadow: 0 1px 4px #000;
 }
 .crank {
   color: var(--gold);
-  font-size: 9px;
+  font-size: 11px;
 }
 .cards {
   display: flex;
@@ -122,11 +122,11 @@ body {
 }
 .card {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   align-items: center;
   background: rgba(14, 20, 27, 0.92);
-  border-radius: 8px;
-  padding: 2px 6px;
+  border-radius: 10px;
+  padding: 6px 8px;
   flex: 1;
   min-width: 0;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -135,15 +135,15 @@ body {
   border-color: var(--gold);
 }
 .tile {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   font-weight: 700;
   color: #fff;
   flex: none;
-  font-size: 10px;
+  font-size: 12px;
 }
 .meta {
   min-width: 0;
@@ -151,32 +151,32 @@ body {
   text-align: center;
 }
 .name {
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .wr {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--good);
   line-height: 1.1;
 }
 .wr.small {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
 }
 .rank {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #e6edf3;
 }
 .tier {
   color: var(--gold);
-  margin-right: 3px;
+  margin-right: 4px;
 }
 .sub {
-  font-size: 8px;
+  font-size: 10px;
   color: var(--muted);
 }
 .low {

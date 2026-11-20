@@ -238,14 +238,14 @@ function overlayBounds(): { x: number; y: number; width: number; height: number 
   const minY = Math.min(...regions.map((r) => r.y))
   const titleH = Math.max(...regions.map((r) => r.h))
   const cardTop = Math.max(0.02, minY - titleH * 3)
-  const height = 80
+  const height = 120
   // 宽度收窄 15%，仍以 3 张卡的中线居中
   const spanPx = (last - first + colW) * b.width
   const width = Math.max(320, Math.round(spanPx * 0.85))
   const cx = ((first + last) / 2) * b.width
   const x = Math.max(b.x, Math.round(b.x + cx - width / 2))
-  // 整体再上移半个浮窗高度
-  const y = Math.max(b.y, Math.round(b.y + cardTop * b.height - height * 1.5))
+  // 浮窗底边贴在卡片顶端（比之前低半个高度）
+  const y = Math.max(b.y, Math.round(b.y + cardTop * b.height - height))
   return { x, y, width, height }
 }
 
