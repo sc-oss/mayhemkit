@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, shell, type NativeImage } from 'electron'
+import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen, shell, type NativeImage } from 'electron'
 import { join } from 'node:path'
 import { dict, type Locale } from '@mayhemkit/shared'
 import * as lcu from './lcu'
@@ -219,6 +219,14 @@ async function previewOverlay(): Promise<void> {
 
 // ---------- LCU 轮询 ----------
 
+/** 浮窗位置：优先游戏窗口；拿不到就退到主屏顶部（避免“窗口永远不 show”）。 */
+function overlayBounds(): { x: number; y: number; width: number; height: number } {
+  const rect = gameWindowRect()
+  if (rect) return { x: rect.x + 40, y: rect.y + 60, width: Math.max(400, rect.width - 80), height: 220 }
+  const b = screen.getPrimaryDisplay().bounds
+  return { x: b.x + 40, y: b.y + 60, width: Math.max(400, b.width - 80), height: 220 }
+}
+
 /** 对局内浮窗：截屏 → 识别 → 推送（不依赖 LCU 凭据）。 */
 async function pushOverlay(championId: number, championName: string): Promise<void> {
   const rect = gameWindowRect()
@@ -239,7 +247,7 @@ async function pushOverlay(championId: number, championName: string): Promise<vo
     stage: null,
   }
   sendOverlay(payload)
-  if (rect) showOverlay({ x: rect.x + 40, y: rect.y + 60, width: rect.width - 80, height: 220 })
+  showOverlay(overlayBounds())
 }
 
 async function pollLcu(): Promise<void> {
