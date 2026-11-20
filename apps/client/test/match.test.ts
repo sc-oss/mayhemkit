@@ -74,3 +74,33 @@ test('gateBrightness 区分亮/中/暗区域', () => {
   assert.equal(g.faint, 1)
   assert.equal(gateLikely(g), false) // 只有 1 个 weak/strong，不足以判为三选一
 })
+
+test('gateBrightness 深底白字也算有卡片（海克斯卡面）', () => {
+  const w = 60
+  const h = 9
+  const buf = Buffer.alloc(w * h * 4)
+  // 深紫底
+  for (let i = 0; i < w * h; i++) {
+    buf[i * 4] = 25
+    buf[i * 4 + 1] = 20
+    buf[i * 4 + 2] = 35
+    buf[i * 4 + 3] = 255
+  }
+  // 中间一条白字带（约 1/3 行是亮的）
+  for (let y = 3; y < 6; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4
+      buf[i] = 255
+      buf[i + 1] = 255
+      buf[i + 2] = 255
+    }
+  }
+  const regions = [
+    { x: 0, y: 0, w: 0.33, h: 1 },
+    { x: 0.33, y: 0, w: 0.33, h: 1 },
+    { x: 0.66, y: 0, w: 0.34, h: 1 },
+  ]
+  const g = gateBrightness({ buffer: buf, width: w, height: h }, regions)
+  assert.ok(g.strong >= 2)
+  assert.equal(gateLikely(g), true)
+})

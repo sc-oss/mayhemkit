@@ -80,22 +80,32 @@ export const DEFAULT_TITLE_REGIONS: GateRegion[] = [
   { x: 0.67, y: 0.2, w: 0.18, h: 0.07 },
 ]
 
-function regionBrightness(buf: Buffer, width: number, height: number, r: GateRegion): number {
+interface RegionStats {
+  /** 平均亮度 0..1 */
+  mean: number
+  /** 亮像素（>0.55）占比 0..1，白字卡面靠它识别 */
+  brightFrac: number
+}
+
+function regionStats(buf: Buffer, width: number, height: number, r: GateRegion): RegionStats {
   const x0 = Math.max(0, Math.round(r.x * width))
   const y0 = Math.max(0, Math.round(r.y * height))
   const x1 = Math.min(width, Math.round((r.x + r.w) * width))
   const y1 = Math.min(height, Math.round((r.y + r.h) * height))
   let sum = 0
+  let bright = 0
   let n = 0
   for (let y = y0; y < y1; y += 2) {
     for (let x = x0; x < x1; x += 2) {
       const i = (y * width + x) * 4
       if (i + 2 >= buf.length) continue
-      sum += (buf[i]! + buf[i + 1]! + buf[i + 2]!) / 3
+      const lum = (buf[i]! + buf[i + 1]! + buf[i + 2]!) / 3 / 255
+      sum += lum
+      if (lum > 0.55) bright++
       n++
     }
   }
-  return n ? sum / n / 255 : 0
+  return { mean: n ? sum / n : 0, brightFrac: n ? bright / n : 0 }
 }
 
 export interface GateResult {
@@ -104,13 +114,17 @@ export interface GateResult {
   faint: number
 }
 
-/** 门禁：统计标题区域“亮/中等/暗”数量。 */
-export function gateBrightness(frame: FrameBuffer, regions: GateRegion[], bright = 0.32, faint = 0.08): GateResult {
+/**
+ * 门禁：统计标题区域“有内容 / 中等 / 空”的数量。
+ * 卡面既可能是「亮底深字」也可能是「深底白字」，所以除了平均亮度，
+ * 还看亮像素占比（白字）——两者任一达标都算“有卡片”。
+ */
+export function gateBrightness(frame: FrameBuffer, regions: GateRegion[], bright = 0.32, faint = 0.08, textFrac = 0.015): GateResult {
   const out: GateResult = { strong: 0, weak: 0, faint: 0 }
   for (const r of regions) {
-    const b = regionBrightness(frame.buffer, frame.width, frame.height, r)
-    if (b >= bright) out.strong++
-    else if (b <= faint) out.faint++
+    const s = regionStats(frame.buffer, frame.width, frame.height, r)
+    if (s.mean >= bright || s.brightFrac >= textFrac) out.strong++
+    else if (s.mean <= faint) out.faint++
     else out.weak++
   }
   return out
