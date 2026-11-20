@@ -120,21 +120,26 @@ async function selfcheckCapture(): Promise<void> {
 }
 
 async function debugRecognize(): Promise<void> {
-  const r = (await api.invoke('recognize:debug')) as {
-    ok?: boolean
-    error?: string
-    dir?: string
-    frameW?: number
-    frameH?: number
-    diagnostics?: string[]
-    augments?: Array<{ name: string }>
+  captureInfo.value = '识别自检中…'
+  try {
+    const r = (await api.invoke('recognize:debug')) as {
+      ok?: boolean
+      error?: string
+      dir?: string
+      frameW?: number
+      frameH?: number
+      diagnostics?: string[]
+      augments?: Array<{ name: string }>
+    }
+    if (!r?.ok) {
+      captureInfo.value = `识别自检失败：${r?.error ?? '未知'}`
+      return
+    }
+    const found = r.augments?.length ? r.augments.map((a) => a.name).join('、') : '没识别到卡片'
+    captureInfo.value = `截图 ${r.frameW}×${r.frameH} · ${found} · 诊断：${(r.diagnostics ?? []).join(' / ') || '无'} · 已存 ${r.dir}`
+  } catch (e) {
+    captureInfo.value = `识别自检失败：${e instanceof Error ? e.message : String(e)}`
   }
-  if (!r?.ok) {
-    captureInfo.value = `识别自检失败：${r?.error ?? '未知'}`
-    return
-  }
-  const found = r.augments?.length ? r.augments.map((a) => a.name).join('、') : '没识别到卡片'
-  captureInfo.value = `截图 ${r.frameW}×${r.frameH} · ${found} · 诊断：${(r.diagnostics ?? []).join(' / ') || '无'} · 已存 ${r.dir}`
 }
 
 onMounted(async () => {
