@@ -103,6 +103,18 @@ function saveGameDir(): void {
   void refreshStatus()
 }
 
+async function autoDetectGameDir(): Promise<void> {
+  const d = (await api.invoke('lcu:detect')) as { gameDir: string | null }
+  if (d.gameDir) {
+    form.gameDir = d.gameDir
+    savePref({ gameDir: d.gameDir })
+    message.value = `已自动填入：${d.gameDir}`
+    void refreshStatus()
+  } else {
+    message.value = '没检测到目录，请手动填写'
+  }
+}
+
 async function selfcheckCapture(): Promise<void> {
   captureInfo.value = JSON.stringify(await api.invoke('capture:manual'))
 }
@@ -206,6 +218,7 @@ onUnmounted(() => off?.())
       <div class="inline">
         <input v-model="form.gameDir" placeholder="C:\Riot Games\League of Legends" />
         <button class="secondary" @click="saveGameDir">保存</button>
+        <button class="secondary" @click="autoDetectGameDir">自动</button>
       </div>
       <div class="grid">
         <button @click="previewOverlay">预览浮窗</button>
