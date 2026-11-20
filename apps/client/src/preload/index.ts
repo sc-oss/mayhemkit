@@ -13,6 +13,7 @@ const INVOKE = new Set([
   'account:delete',
   'account:refresh',
   'overlay:preview',
+  'overlay:get',
   'game:fix-window-mode',
   'capture:manual',
   'calibrate:capture',

@@ -7,7 +7,7 @@ import { captureScreen, captureScreenPng, gameWindowRect } from './capture'
 import { createRecognizer, ensureOcr, type RecognitionResult } from './recognizer'
 import * as account from './account'
 import { deviceId, prefs, setPrefs } from './store'
-import { closeOverlays, ensureOverlay, sendOverlay, showOverlay } from './overlay'
+import { closeOverlays, ensureOverlay, getLastOverlay, sendOverlay, showOverlay } from './overlay'
 import type { HeroHex } from '@mayhemkit/tencent'
 
 let mainWin: BrowserWindow | null = null
@@ -239,10 +239,15 @@ async function pollLcu(): Promise<void> {
     }
     broadcast()
   } else if (phase === 'InProgress') {
-    const championId = await lcu.getChampSelectChampion(d.auth)
+    // 对局中 champ-select session 已不存在，改用 Live Client Data API 取英雄
+    let championId = await lcu.getChampSelectChampion(d.auth)
+    if (!championId) {
+      const liveName = await lcu.getLiveClientChampion()
+      if (liveName) championId = data.championIdByName(liveName)
+    }
     const meta = championId ? data.championMeta(championId) : null
     buildStatus({ lcuConnected: true, lcuBlocked: false, phase, stage: 'in-game', championId, championName: meta?.name ?? '' })
-    if (account.getState().entitled && championId) {
+    if (championId) {
       const rect = gameWindowRect()
       const frame = await captureScreen()
       const res: RecognitionResult = await recognizer.recognize(frame ?? { buffer: Buffer.alloc(0), width: 0, height: 0 }, rect, prefs().titleRegions ?? undefined)
@@ -328,6 +333,7 @@ function registerIpc(): void {
   ipcMain.handle('status:get', () => buildStatus())
   ipcMain.handle('prefs:get', () => prefs())
   ipcMain.handle('prefs:set', (_e, patch: Record<string, unknown>) => setPrefs(patch))
+  ipcMain.handle('overlay:get', () => getLastOverlay())
   ipcMain.handle('account:register', (_e, name: string, password: string) => account.register(name, password))
   ipcMain.handle('account:login', (_e, name: string, password: string) => account.login(name, password))
   ipcMain.handle('account:reset', (_e, name: string, key: string, password: string) => account.reset(name, key, password))

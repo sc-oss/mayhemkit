@@ -189,3 +189,40 @@ export async function writeItemSets(auth: LcuAuth, summonerId: number, sets: unk
     ? { ok: false, written: 0, removed: 0 }
     : { ok: true, written: sets.length, removed: (cur.itemSets?.length ?? 0) - keep.length }
 }
+
+// ---------- Live Client Data API（对局内，端口 2999，无需鉴权） ----------
+
+function liveRequest(path: string, timeoutMs = 1500): Promise<Record<string, any> | null> {
+  return new Promise((resolve) => {
+    const req = httpsRequest(
+      { host: '127.0.0.1', port: 2999, path, method: 'GET', rejectUnauthorized: false, timeout: timeoutMs },
+      (res) => {
+        const chunks: Buffer[] = []
+        res.on('data', (c) => chunks.push(c))
+        res.on('end', () => {
+          try {
+            resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, any>)
+          } catch {
+            resolve(null)
+          }
+        })
+        res.on('error', () => resolve(null))
+      },
+    )
+    req.on('timeout', () => req.destroy())
+    req.on('error', () => resolve(null))
+    req.end()
+  })
+}
+
+/** 对局进行中，从 Live Client Data API 取本地玩家英雄名（英文名，如 "Yasuo"）。 */
+export async function getLiveClientChampion(): Promise<string | null> {
+  const data = await liveRequest('/liveclientdata/allgamedata')
+  if (!data) return null
+  const players = Array.isArray(data.allPlayers) ? (data.allPlayers as Array<Record<string, any>>) : []
+  if (!players.length) return null
+  const summoner = typeof data.activePlayer?.summonerName === 'string' ? data.activePlayer.summonerName : null
+  const me = summoner ? players.find((p) => p.summonerName === summoner) : null
+  const player = me ?? players[0]
+  return typeof player?.championName === 'string' && player.championName ? player.championName : null
+}

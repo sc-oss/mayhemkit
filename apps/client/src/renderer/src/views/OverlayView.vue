@@ -37,8 +37,15 @@ function pickPct(n: number | null): string {
   return n == null ? '' : `${(n * 100).toFixed(1)}%`
 }
 
-onMounted(() => {
+onMounted(async () => {
   off = window.hexvv.on('overlay:changed', (p) => (payload.value = p as Payload))
+  // 窗口刚创建时首帧消息可能丢，主动拉最近一次数据
+  try {
+    const last = (await window.hexvv.invoke('overlay:get')) as Payload | null
+    if (last && !payload.value) payload.value = last
+  } catch {
+    /* 忽略 */
+  }
 })
 onUnmounted(() => off?.())
 </script>

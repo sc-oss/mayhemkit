@@ -4,6 +4,9 @@ import { join } from 'node:path'
 let overlayWin: BrowserWindow | null = null
 let sideWin: BrowserWindow | null = null
 
+/** 最近一次浮窗数据：窗口刚创建时页面还没订阅，先缓存，等它加载完再拉。 */
+let lastPayload: unknown = null
+
 const devUrl = process.env['ELECTRON_RENDERER_URL']
 
 function overlayOptions(): BrowserWindowConstructorOptions {
@@ -59,8 +62,14 @@ export function ensureSide(): BrowserWindow {
 }
 
 export function sendOverlay(payload: unknown): void {
+  lastPayload = payload
   const w = ensureOverlay()
   if (!w.isDestroyed()) w.webContents.send('overlay:changed', payload)
+}
+
+/** 浮窗页面加载后主动拉取最近一次数据（解决首帧丢消息）。 */
+export function getLastOverlay(): unknown {
+  return lastPayload
 }
 
 export function sendSide(payload: unknown): void {
