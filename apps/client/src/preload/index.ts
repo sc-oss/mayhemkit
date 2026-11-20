@@ -17,6 +17,7 @@ const INVOKE = new Set([
   'game:fix-window-mode',
   'capture:manual',
   'calibrate:capture',
+  'recognize:debug',
   'lcu:detect',
   'app:quit',
   'app:open-logs',

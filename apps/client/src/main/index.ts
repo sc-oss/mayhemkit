@@ -1,10 +1,11 @@
 import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen, shell, type NativeImage } from 'electron'
 import { join } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dict, type Locale } from '@mayhemkit/shared'
 import * as lcu from './lcu'
 import * as data from './data'
 import { captureScreen, captureScreenPng, gameWindowRect } from './capture'
-import { createRecognizer, ensureOcr, type RecognitionResult } from './recognizer'
+import { createRecognizer, DEFAULT_TITLE_REGIONS, ensureOcr, type RecognitionResult } from './recognizer'
 import * as account from './account'
 import { deviceId, prefs, setPrefs } from './store'
 import { closeOverlays, ensureOverlay, getLastOverlay, sendOverlay, showOverlay } from './overlay'
@@ -406,6 +407,30 @@ function registerIpc(): void {
     const r = await captureScreenPng()
     if (!r) return null
     return { dataUrl: `data:image/png;base64,${r.png.toString('base64')}`, width: r.width, height: r.height }
+  })
+  ipcMain.handle('recognize:debug', async () => {
+    const rect = gameWindowRect()
+    const frame = await captureScreen()
+    if (!frame) return { ok: false, error: '截屏失败' }
+    const regions = prefs().titleRegions ?? DEFAULT_TITLE_REGIONS
+    const res = await recognizer.recognize(frame, rect, regions)
+    const dir = join(app.getPath('userData'), 'debug')
+    mkdirSync(dir, { recursive: true })
+    const png = await captureScreenPng()
+    if (png) writeFileSync(join(dir, 'frame.png'), png.png)
+    const sharp = (await import('sharp')).default
+    for (let i = 0; i < regions.length; i++) {
+      const r = regions[i]!
+      const left = Math.round(r.x * frame.width)
+      const top = Math.round(r.y * frame.height)
+      const w = Math.max(1, Math.round(r.w * frame.width))
+      const h = Math.max(1, Math.round(r.h * frame.height))
+      await sharp(frame.buffer, { raw: { width: frame.width, height: frame.height, channels: 4 } })
+        .extract({ left, top, width: w, height: h })
+        .png()
+        .toFile(join(dir, `crop${i}.png`))
+    }
+    return { ok: true, dir, frameW: frame.width, frameH: frame.height, rect, regions, diagnostics: res.diagnostics, augments: res.augments }
   })
   ipcMain.handle('lcu:detect', () => {
     const d = lcu.discover(prefs().gameDir)

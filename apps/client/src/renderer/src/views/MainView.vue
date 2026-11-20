@@ -107,6 +107,24 @@ async function selfcheckCapture(): Promise<void> {
   captureInfo.value = JSON.stringify(await api.invoke('capture:manual'))
 }
 
+async function debugRecognize(): Promise<void> {
+  const r = (await api.invoke('recognize:debug')) as {
+    ok?: boolean
+    error?: string
+    dir?: string
+    frameW?: number
+    frameH?: number
+    diagnostics?: string[]
+    augments?: Array<{ name: string }>
+  }
+  if (!r?.ok) {
+    captureInfo.value = `识别自检失败：${r?.error ?? '未知'}`
+    return
+  }
+  const found = r.augments?.length ? r.augments.map((a) => a.name).join('、') : '没识别到卡片'
+  captureInfo.value = `截图 ${r.frameW}×${r.frameH} · ${found} · 诊断：${(r.diagnostics ?? []).join(' / ') || '无'} · 已存 ${r.dir}`
+}
+
 onMounted(async () => {
   await refreshStatus()
   await loadPrefs()
@@ -197,6 +215,7 @@ onUnmounted(() => off?.())
         <button class="secondary" @click="detectLcu">检测 LCU</button>
         <button class="secondary" @click="selfcheckCapture">自检截图</button>
       </div>
+      <button class="secondary" @click="debugRecognize">识别自检（存截图，三选一时点）</button>
       <button class="secondary" @click="router.push('/calibrate')">标定三选一区域</button>
       <div v-if="captureInfo" class="muted">{{ captureInfo }}</div>
       <button class="secondary" @click="api.invoke('app:open-logs')">打开日志目录</button>
