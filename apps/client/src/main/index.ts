@@ -492,7 +492,8 @@ function registerIpc(): void {
       const rarity = am.rarity
       if (rarity !== 'prismatic' && rarity !== 'gold' && rarity !== 'silver') continue
       const wr = data.heroAugmentWinRate(id, entry.id)
-      if (!wr) continue
+      // 过滤掉个位数样本，避免「1 局 100%」霸榜
+      if (!wr || wr.games < 100) continue
       groups[rarity]!.push({ id: entry.id, name: am.name, winRate: wr.winRate, games: wr.games, lowSample: wr.lowSample })
     }
     for (const k of Object.keys(groups)) {
