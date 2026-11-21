@@ -144,28 +144,9 @@ async function autoDetectGameDir(): Promise<void> {
   }
 }
 
-async function debugRecognize(): Promise<void> {
-  captureInfo.value = '识别自检中…'
-  try {
-    const r = (await api.invoke('recognize:debug')) as {
-      ok?: boolean
-      error?: string
-      dir?: string
-      frameW?: number
-      frameH?: number
-      diagnostics?: string[]
-      augments?: Array<{ name: string }>
-    }
-    if (!r?.ok) {
-      captureInfo.value = `识别自检失败：${r?.error ?? '未知'}`
-      return
-    }
-    const found = r.augments?.length ? r.augments.map((a) => a.name).join('、') : '没识别到卡片'
-    captureInfo.value = `截图 ${r.frameW}×${r.frameH} · ${found} · 诊断：${(r.diagnostics ?? []).join(' / ') || '无'} · 已存 ${r.dir}`
-  } catch (e) {
-    captureInfo.value = `识别自检失败：${e instanceof Error ? e.message : String(e)}`
-  }
-}
+
+
+
 
 function itemText(ids: string[]): string {
   const map = detail.value?.items ?? {}
@@ -262,9 +243,8 @@ onUnmounted(() => off?.())
           <button class="secondary" @click="saveGameDir">保存</button>
           <button class="secondary" @click="autoDetectGameDir">自动</button>
         </div>
-        <div class="grid three">
+        <div class="grid">
           <button class="secondary" @click="fixWindowMode">改成无边框</button>
-          <button class="secondary" title="三选一弹出时点，会截图并识别" @click="debugRecognize">识别自检</button>
           <button class="secondary" @click="router.push('/calibrate')">标定区域</button>
         </div>
         <div v-if="captureInfo" class="muted small">{{ captureInfo }}</div>
