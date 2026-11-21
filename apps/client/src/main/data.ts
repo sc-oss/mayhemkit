@@ -42,14 +42,42 @@ function saveToCache(d: OfficialDataset): void {
   }
 }
 
-/** 拉取官方数据（本地缓存优先，否则联网），失败保持空（走 mock 兜底）。 */
+/** 读仓库里的官方数据包（scripts/fetch-official-data.mts 生成，优先使用）。 */
+function loadBundled(): OfficialDataset | null {
+  const candidates = [
+    process.env.HEXVV_OFFICIAL_PATH,
+    join(process.cwd(), 'data/bundle/official-data.json'),
+    join(process.cwd(), '../../data/bundle/official-data.json'),
+    join(__dirname, '../../../data/bundle/official-data.json'),
+  ].filter(Boolean) as string[]
+  for (const p of candidates) {
+    try {
+      const j = JSON.parse(readFileSync(p, 'utf8')) as OfficialDataset
+      if (j && j.heroes && j.augments) return j
+    } catch {
+      /* 尝试下一个 */
+    }
+  }
+  return null
+}
+
+/** 拉取官方数据（数据包 > 本地缓存 > 联网），失败保持空（走 mock 兜底）。 */
 export async function initData(): Promise<void> {
   if (dataset) return
+  // 1) 仓库数据包：脚本刷新过就是最新的，优先用并同步到缓存
+  const bundled = loadBundled()
+  if (bundled) {
+    dataset = bundled
+    saveToCache(bundled)
+    return
+  }
+  // 2) 本地缓存
   const cached = loadFromCache()
   if (cached) {
     dataset = cached
     return
   }
+  // 3) 联网
   try {
     const [heroes, augments, items, heroRank, augmentRank] = await Promise.all([
       fetchHeroList(),
