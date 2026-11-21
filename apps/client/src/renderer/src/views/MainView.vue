@@ -121,17 +121,8 @@ function savePref(patch: Record<string, unknown>): void {
   void api.invoke('prefs:set', patch)
 }
 
-async function previewOverlay(): Promise<void> {
-  await api.invoke('overlay:preview')
-}
-
 async function fixWindowMode(): Promise<void> {
   captureInfo.value = JSON.stringify(await api.invoke('game:fix-window-mode'))
-}
-
-async function detectLcu(): Promise<void> {
-  const d = (await api.invoke('lcu:detect')) as { authFound: boolean; gameDir: string | null; processCount: number; commandLineOk: boolean }
-  captureInfo.value = `进程数 ${d.processCount} · 命令行可读 ${d.commandLineOk ? '是' : '否'} · 凭据 ${d.authFound ? '已获取 ✓' : '未获取 ✗'} · 目录 ${d.gameDir ?? '未知'}`
 }
 
 function saveGameDir(): void {
@@ -151,10 +142,6 @@ async function autoDetectGameDir(): Promise<void> {
   } else {
     message.value = '没检测到目录，请手动填写'
   }
-}
-
-async function selfcheckCapture(): Promise<void> {
-  captureInfo.value = JSON.stringify(await api.invoke('capture:manual'))
 }
 
 async function debugRecognize(): Promise<void> {
@@ -275,13 +262,8 @@ onUnmounted(() => off?.())
           <button class="secondary" @click="saveGameDir">保存</button>
           <button class="secondary" @click="autoDetectGameDir">自动</button>
         </div>
-        <div class="grid">
-          <button @click="previewOverlay">预览浮窗</button>
+        <div class="grid three">
           <button class="secondary" @click="fixWindowMode">改成无边框</button>
-        </div>
-        <div class="grid">
-          <button class="secondary" @click="detectLcu">检测 LCU</button>
-          <button class="secondary" @click="selfcheckCapture">自检截图</button>
           <button class="secondary" title="三选一弹出时点，会截图并识别" @click="debugRecognize">识别自检</button>
           <button class="secondary" @click="router.push('/calibrate')">标定区域</button>
         </div>
