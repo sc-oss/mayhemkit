@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 
 interface Status {
   locale: string
@@ -38,7 +37,6 @@ interface ChampionDetail {
 type TabKey = 'build' | 'augment' | 'tools' | 'settings'
 
 const api = window.hexvv
-const router = useRouter()
 
 const tab = ref<TabKey>('build')
 const detail = ref<ChampionDetail | null>(null)
@@ -284,9 +282,7 @@ onUnmounted(() => off?.())
           <button class="secondary" @click="selfcheckCapture">自检截图</button>
         </div>
         <button class="secondary" @click="debugRecognize">识别自检（存截图，三选一时点）</button>
-        <button class="secondary" @click="router.push('/calibrate')">标定三选一区域</button>
         <div v-if="captureInfo" class="muted small">{{ captureInfo }}</div>
-        <button class="secondary" @click="api.invoke('app:open-logs')">打开日志目录</button>
       </section>
 
       <!-- 4. 设置栏 -->
