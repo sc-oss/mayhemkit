@@ -9,9 +9,15 @@ asar: true
 asarUnpack:
   - "**/*.node"
 compression: maximum
+extraResources:
+  - from: ../../assets
+    to: assets
+    filter:
+      - "*.png"
 win:
   target:
     - nsis
+  icon: ../../assets/icon.ico
   # 代码签名：设置环境变量 CSC_LINK / CSC_KEY_PASSWORD 或在此配置 certificateFile。
   # 详见 docs/SIGNING.md。未配置签名时产物会触发 SmartScreen。
   # verifyUpdateCodeSignature: true

@@ -1,6 +1,6 @@
 import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen, shell, type NativeImage } from 'electron'
 import { join } from 'node:path'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dict, type Locale } from '@mayhemkit/shared'
 import * as lcu from './lcu'
 import * as data from './data'
@@ -352,13 +352,38 @@ async function pollLcu(): Promise<void> {
 
 // ---------- 主窗口 / 托盘 ----------
 
+/** 资源目录里的图标路径（dev / 打包后都能找到）。 */
+function iconPath(name: string): string | null {
+  const candidates = [
+    join(process.cwd(), 'assets', name),
+    join(process.cwd(), '../../assets', name),
+    join(__dirname, '../../../../assets', name),
+    join(process.resourcesPath ?? '', 'assets', name),
+  ]
+  return candidates.find((p) => existsSync(p)) ?? null
+}
+
+function loadIcon(name: string, size: number): NativeImage | null {
+  const p = iconPath(name)
+  if (!p) return null
+  try {
+    const img = nativeImage.createFromPath(p)
+    return img.isEmpty() ? null : img.resize({ width: size, height: size })
+  } catch {
+    return null
+  }
+}
+
 function trayIcon(): NativeImage {
+  const real = loadIcon('icon-32.png', 16)
+  if (real) return real
+  // 兜底：纯色方块（图标文件缺失时）
   const size = 16
   const buf = Buffer.alloc(size * size * 4)
   for (let i = 0; i < size * size; i++) {
-    buf[i * 4] = 0xd9
-    buf[i * 4 + 1] = 0x6b
-    buf[i * 4 + 2] = 0x3a
+    buf[i * 4] = 0x6c
+    buf[i * 4 + 1] = 0x8c
+    buf[i * 4 + 2] = 0xff
     buf[i * 4 + 3] = 0xff
   }
   return nativeImage.createFromBitmap(buf, { width: size, height: size })
@@ -374,7 +399,7 @@ function createMainWindow(): void {
     title: '海克斯大乱斗助手',
     backgroundColor: '#0e141b',
     autoHideMenuBar: true,
-    icon: trayIcon(),
+    icon: loadIcon('icon-256.png', 256) ?? trayIcon(),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
