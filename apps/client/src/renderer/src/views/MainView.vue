@@ -289,14 +289,6 @@ onUnmounted(() => off?.())
       <section v-else class="card">
         <h3>设置</h3>
         <label class="field">
-          <span>接口地址</span>
-          <input v-model="form.apiBase" @change="savePref({ apiBase: form.apiBase })" />
-        </label>
-        <label class="field">
-          <span>授权公钥（Ed25519 PEM）</span>
-          <input v-model="form.publicKey" @change="savePref({ licensePublicKey: form.publicKey })" />
-        </label>
-        <label class="field">
           <span>语言</span>
           <select v-model="form.language" @change="savePref({ language: form.language })">
             <option value="auto">跟随游戏</option>
