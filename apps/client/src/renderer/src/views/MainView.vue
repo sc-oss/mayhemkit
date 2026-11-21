@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 interface Status {
   locale: string
@@ -37,6 +38,7 @@ interface ChampionDetail {
 type TabKey = 'build' | 'augment' | 'tools' | 'settings'
 
 const api = window.hexvv
+const router = useRouter()
 
 const tab = ref<TabKey>('build')
 const detail = ref<ChampionDetail | null>(null)
@@ -277,10 +279,11 @@ onUnmounted(() => off?.())
           <button @click="previewOverlay">预览浮窗</button>
           <button class="secondary" @click="fixWindowMode">改成无边框</button>
         </div>
-        <div class="grid three">
+        <div class="grid">
           <button class="secondary" @click="detectLcu">检测 LCU</button>
           <button class="secondary" @click="selfcheckCapture">自检截图</button>
           <button class="secondary" title="三选一弹出时点，会截图并识别" @click="debugRecognize">识别自检</button>
+          <button class="secondary" @click="router.push('/calibrate')">标定区域</button>
         </div>
         <div v-if="captureInfo" class="muted small">{{ captureInfo }}</div>
       </section>
