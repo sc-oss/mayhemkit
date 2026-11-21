@@ -188,6 +188,12 @@ export function augmentDict(): Array<{ id: number; name: string; nameEn: string 
   return Object.values(dataset.augments).map((a) => ({ id: Number(a.id), name: a.name, nameEn: a.en }))
 }
 
+/** 物品 id → 名称（找不到返回 null）。 */
+export function itemName(id: string): string | null {
+  const it = dataset?.items?.[id]
+  return it ? it.name : null
+}
+
 /** 由“排名优于比例”映射强度分级（与 shared.TIER_BREAKS 同源）。 */
 export function tierFromBetterFrac(better: number): Tier {
   for (const [cut, t] of TIER_BREAKS) if (better >= cut) return t

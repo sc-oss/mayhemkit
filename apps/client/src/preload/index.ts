@@ -18,6 +18,7 @@ const INVOKE = new Set([
   'capture:manual',
   'calibrate:capture',
   'recognize:debug',
+  'champion:detail',
   'lcu:detect',
   'app:quit',
   'app:open-logs',

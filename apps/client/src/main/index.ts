@@ -461,6 +461,45 @@ function registerIpc(): void {
     const d = lcu.discover(prefs().gameDir)
     return { authFound: !!d.auth, gameDir: d.gameDir, processCount: d.processCount, commandLineOk: d.commandLineOk }
   })
+  ipcMain.handle('champion:detail', async (_e, championId: number) => {
+    const id = Number(championId)
+    if (!Number.isInteger(id) || id <= 0) return null
+    const meta = data.championMeta(id)
+    const hex = await data.loadHeroHex(id).catch(() => null)
+    const builds = {
+      start: hex?.builds.start[0]?.items ?? [],
+      core: hex?.builds.core[0]?.items ?? [],
+      shoes: hex?.builds.shoes[0]?.item ?? null,
+      full: hex?.builds.full[0]?.items ?? [],
+    }
+    const items: Record<string, string> = {}
+    const used = new Set<string>([...builds.start, ...builds.core, ...builds.full])
+    if (builds.shoes) used.add(builds.shoes)
+    for (const iid of used) {
+      const n = data.itemName(iid)
+      if (n) items[iid] = n
+    }
+    const skill = hex?.skills[0] ?? null
+    const skills = skill ? { max: skill.max, sequence: skill.sequences[0]?.seq ?? [] } : null
+    // 按稀有度分组，各取英雄胜率前 5
+    const groups: Record<string, Array<{ id: number; name: string; winRate: number; games: number; lowSample: boolean }>> = {
+      prismatic: [],
+      gold: [],
+      silver: [],
+    }
+    for (const entry of data.augmentDict()) {
+      const am = data.augmentMeta(entry.id)
+      const rarity = am.rarity
+      if (rarity !== 'prismatic' && rarity !== 'gold' && rarity !== 'silver') continue
+      const wr = data.heroAugmentWinRate(id, entry.id)
+      if (!wr) continue
+      groups[rarity]!.push({ id: entry.id, name: am.name, winRate: wr.winRate, games: wr.games, lowSample: wr.lowSample })
+    }
+    for (const k of Object.keys(groups)) {
+      groups[k] = groups[k]!.sort((a, b) => b.winRate - a.winRate).slice(0, 5)
+    }
+    return { championId: id, championName: meta.name, standing: championStanding(id), builds, skills, items, augments: groups }
+  })
   ipcMain.handle('app:quit', () => app.quit())
   ipcMain.handle('app:open-logs', () => shell.openPath(app.getPath('userData')))
 }
