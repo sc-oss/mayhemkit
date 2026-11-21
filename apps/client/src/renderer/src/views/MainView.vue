@@ -277,11 +277,11 @@ onUnmounted(() => off?.())
           <button @click="previewOverlay">预览浮窗</button>
           <button class="secondary" @click="fixWindowMode">改成无边框</button>
         </div>
-        <div class="grid">
+        <div class="grid three">
           <button class="secondary" @click="detectLcu">检测 LCU</button>
           <button class="secondary" @click="selfcheckCapture">自检截图</button>
+          <button class="secondary" title="三选一弹出时点，会截图并识别" @click="debugRecognize">识别自检</button>
         </div>
-        <button class="secondary" @click="debugRecognize">识别自检（存截图，三选一时点）</button>
         <div v-if="captureInfo" class="muted small">{{ captureInfo }}</div>
       </section>
 
@@ -404,6 +404,9 @@ h3.mt {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 8px;
+}
+.grid.three {
+  grid-template-columns: repeat(3, 1fr);
 }
 .inline {
   display: flex;
