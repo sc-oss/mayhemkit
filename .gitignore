@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 dist/
 .nuxt/
 .output/
@@ -31,3 +31,5 @@ __pycache__/
 apps/qt/userdata/
 apps/qt/aramhex.log*
 apps/qt/build-portable.log
+# 本地打包工具（Inno Setup，不提交）
+apps/qt/.tools/
