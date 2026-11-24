@@ -23,8 +23,11 @@ apps/client/resources/paddleocr/
 # Python 客户端（apps/qt）
 apps/qt/.venv/
 apps/qt/.python/
+apps/qt/build/
+apps/qt/dist/
 __pycache__/
 *.pyc
 *.pyo
 apps/qt/userdata/
 apps/qt/aramhex.log*
+apps/qt/build-portable.log

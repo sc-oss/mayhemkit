@@ -118,7 +118,10 @@ class Engine:
         if store is not None:
             self.store = store
         else:
-            self.store = PublicStore(self.home / "data", settings.refresh_hours,
+            from .data.root_bundle import prepare_root_bundle
+
+            bundled = prepare_root_bundle()
+            self.store = PublicStore(self.home / "data", settings.refresh_hours, bundled=bundled,
                                      check_updates=settings.check_data_updates, managed_official=True)
         if hasattr(self.store, "set_band"):
             self.store.set_band(settings.data_band or None)

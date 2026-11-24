@@ -44,9 +44,9 @@ lolhex/
 
 ## 我们计划的改动（进行中）
 
-- [ ] 品牌/目录名（`AramHex` → 本项目名）
-- [ ] 复用仓库根的 `data/bundle/official-data.json`（腾讯数据）而不是重复打包
-- [ ] 4 个 Tab 的主界面：出装与加点 / 海克斯选择 / 工具栏 / 设置栏
-- [ ] 按稀有度（棱彩/黄金/白银）各取胜率前 5
+- [x] 品牌/目录名：`APP_DIR_NAME = "MayhemKit"`（配置目录 `%APPDATA%\MayhemKit`）
+- [x] 打包名：`MayhemKit.exe` / `MayhemKit-Setup-*.exe` / `MayhemKit-Portable-*.zip`，图标换成 `assets/icon.ico`
+- [x] 4 个 Tab 的主界面：出装与加点 / 海克斯选择 / 工具栏 / 设置栏（`lolhex/ui/mainwindow_tabs.py`）
+- [x] 按稀有度（棱彩/黄金/白银）各取胜率前 5
+- [x] 数据优先读仓库根 `data/bundle/aramhex.json`（`lolhex/data/root_bundle.py` 转成数据集格式）
 - [ ] 拖框标定界面（沿用 `vision/detector.py` 的校准结果）
-- [ ] 图标（`../../assets/icon.ico`）

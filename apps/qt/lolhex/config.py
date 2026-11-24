@@ -1,4 +1,4 @@
-"""运行配置与本地目录。
+﻿"""运行配置与本地目录。
 
 配置文件：%APPDATA%\\AramHex\\config.json（可用环境变量 ARAMHEX_HOME 改目录）。
 便携版：程序目录里有 portable.txt 时，配置、日志和数据都放在程序目录的 userdata 下，不写 %APPDATA%。
@@ -18,7 +18,7 @@ import time
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-APP_DIR_NAME = "AramHex"
+APP_DIR_NAME = "MayhemKit"
 # 默认不注册游戏快捷键；系统占用检查无法发现游戏内部的录像等键位。
 DEFAULT_OVERLAY_HOTKEY = ""
 # 详情的背景（1.2.0，只在详情里点「背景」按钮换，设置页没有）：透明 = 1.1.9 的样子（详情几乎透明）；有玩家说看不清字，可以换到盖住后面的游戏画面
