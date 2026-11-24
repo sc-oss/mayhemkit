@@ -12,8 +12,19 @@ release/
 !.env.example
 coverage/
 
-# 生成/下载的数据与密钥（可用 scripts/ 重新生成；含 api 私钥，绝不能提交）
-data/
+# 仓库根的数据包（可用 scripts/ 重新生成）
+/data/
+# api 私有数据（私钥 + 数据库，绝不能提交）
+/services/api/data/
 # Electron 构建产物与 OCR 模型（可用 scripts/fetch-ocr-models.mts 重新下载）
 out/
 apps/client/resources/paddleocr/
+
+# Python 客户端（apps/qt）
+apps/qt/.venv/
+apps/qt/.python/
+__pycache__/
+*.pyc
+*.pyo
+apps/qt/userdata/
+apps/qt/aramhex.log*
