@@ -1331,7 +1331,8 @@ def run(make_engine, minimized: bool = False) -> int:
 
     from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
-    from .mainwindow import MainWindow, Tray, app_icon
+    from .mainwindow import Tray, app_icon
+    from .mainwindow_tabs import MainWindow
 
     app = QApplication.instance() or QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
