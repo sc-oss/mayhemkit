@@ -189,6 +189,8 @@ class AugmentDetector:
         self.idle_ocr_guard = defaults.idle_ocr_guard
         self._idle_read_at = float("-inf")
         self.calibration: Calibration | None = None
+        # 只有两张卡时反算出来的临时定位：能走轻量检查，但不等于「本机已确认」。
+        self._provisional = False
         self._last_fp: np.ndarray | None = None
         self._last_result: Offer | None = None
         self._last_window: Rect | None = None
@@ -437,6 +439,7 @@ class AugmentDetector:
         if not self.calibrated_for(w, h):
             self._idle_read_at = float("-inf")
             self._trial_from = None
+            self._provisional = False
             self.calibration = Calibration.default(w, h)
             self._last_fp = None
             self._cells = [None] * self._n()
@@ -451,6 +454,7 @@ class AugmentDetector:
             self._idle_read_at = float("-inf")
             self._trial_from = None
             self.calibration = None
+            self._provisional = False
             self._layouts = {}
             self._last_fp = None
             self._cells = [None] * self._n()
@@ -500,7 +504,7 @@ class AugmentDetector:
 
     def _scan_full(self, frame: np.ndarray, origin: tuple[int, int]) -> Offer | None:
         H, W = frame.shape[:2]
-        if not self.calibrated_for(W, H):
+        if not self.calibrated_for(W, H) or self._provisional:
             self._stable = None
             self._pending = [None] * self._n()
         x0, y0, x1, y1 = _band(W, H)
@@ -579,6 +583,17 @@ class AugmentDetector:
         else:
             if count != self._n() and cloud.feature("count_switch"):
                 self._follow_count(count, W, H)
+            # 只认出两张时也按三列等距补出第三张，给轻量检查一个临时定位（guess，不落盘）；
+            # 三张齐全的整块扫描会用 _calibrate 覆盖成正式定位。避免某张卡被 HUD 挡住时永远不校准。
+            # 列号取自 _assign_columns（_layout_columns 对两张卡返回 idx=None，只做张数判断）。
+            if len(group) == 2 and count == 3 and not self.confirmed_for(W, H):
+                two_idx = [i for i, b in enumerate(boxes) if b is not None]
+                provisional = (self._provisional_from_two(group, two_idx, W, H)
+                               if len(two_idx) == 2 else None)
+                if provisional is not None and provisional.valid():
+                    self.calibration = provisional
+                    self._provisional = True
+                    log.info("两张卡临时定位（待三张齐全确认）：%s @ %dx%d", provisional.boxes, W, H)
             # 整块扫描已找到卡片，旧条带的空缓存不能遮掉这次恢复。
             self._last_fp = self._last_result = self._last_window = None
             self._cells = [None] * self._n()
@@ -722,6 +737,30 @@ class AugmentDetector:
         boxes = [((c - half_w) / W, (cy - half_h) / H, (c + half_w) / W, (cy + half_h) / H) for c in centers]
         return Calibration(boxes, (W, H))
 
+    @staticmethod
+    def _provisional_from_two(group, idx, W: int, H: int) -> "Calibration | None":
+        """只有两张卡认出来时，按「三列等距」补出第三张，得到临时定位（guess=True，不写盘）。
+
+        只用于让轻量检查提前工作；三张齐全的整块扫描会用 _calibrate 覆盖成正式定位。
+        idx 是这两张卡在三列中的列号（0/1/2，取自 _assign_columns）。
+        """
+        if len(group) != 2 or not idx or len(idx) != 2 or idx[0] == idx[1]:
+            return None
+        a, b = group[0][0].cx, group[1][0].cx
+        step = (b - a) / (idx[1] - idx[0])
+        if step <= 0:
+            return None
+        x0 = a - idx[0] * step
+        centers = [x0 + k * step for k in range(3)]
+        th = float(np.median([t[0].h for t in group]))
+        cy = float(np.median([t[0].cy for t in group]))
+        # 与 _calibration_candidate 同规则：框宽不超过 0.42 个卡距，且不越出画面。
+        half_w = min(0.42 * step, centers[0], W - centers[-1])
+        half_w = max(half_w, 0.25 * step) if half_w > 0 else 0.42 * step
+        half_h = 0.9 * th
+        boxes = [((c - half_w) / W, (cy - half_h) / H, (c + half_w) / W, (cy + half_h) / H) for c in centers]
+        return Calibration(boxes, (W, H), guess=True)
+
     def _calibrate(self, group, W, H) -> bool:
         candidate = self._calibration_candidate(group, W, H)
         boxes = candidate.boxes
@@ -734,6 +773,7 @@ class AugmentDetector:
         before = self._n()
         self._trial_from = None  # 整块扫描认全了，定位以它为准
         self.calibration = candidate
+        self._provisional = False
         if candidate.count != before:
             self._layout_changed()
             log.info("海克斯卡片数改为 %d 张", candidate.count)
