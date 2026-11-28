@@ -169,11 +169,17 @@ class MainWindow(QMainWindow):
         form.addRow("游戏语言", self.cb_lang)
 
         self.sp_refresh = QDoubleSpinBox()
-        self.sp_refresh.setRange(1.0, 48.0)
+        self.sp_refresh.setRange(1.0, 72.0)
         self.sp_refresh.setSingleStep(1.0)
+        self.sp_refresh.setSuffix(" 小时")
         self.sp_refresh.setValue(float(self.engine.settings.refresh_hours))
+        self.sp_refresh.setToolTip(
+            "官方资料（英雄/海克斯/装备/榜单）缓存多久算过期；过期后后台联网重拉。\n"
+            "也决定后台多久检查一次（最短 10 分钟）。\n"
+            "英雄×海克斯胜率数据集由云端单独控制，不受这里影响。"
+        )
         self.sp_refresh.valueChanged.connect(self._save_refresh)
-        form.addRow("数据刷新（小时）", self.sp_refresh)
+        form.addRow("数据刷新", self.sp_refresh)
 
         self.cb_band = QComboBox()
         for key, label in (("", "全体"), ("casual", "娱乐"), ("mid", "中分"), ("high", "前 5%")):
@@ -425,6 +431,13 @@ class MainWindow(QMainWindow):
     def _save_refresh(self, value: float) -> None:
         self.engine.settings.refresh_hours = float(value)
         self.engine.settings.save()
+        # 立即生效：store 的过期阈值是构造时按 refresh_hours 定的，这里同步改掉并叫醒数据线程。
+        store = getattr(self.engine, "store", None)
+        if store is not None and hasattr(store, "refresh_s"):
+            store.refresh_s = float(value) * 3600
+        wake = getattr(self.engine, "_data_wake", None)
+        if wake is not None:
+            wake.set()
 
     def _save_band(self, _index: int) -> None:
         key = self.cb_band.currentData() or ""
