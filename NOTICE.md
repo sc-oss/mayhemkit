@@ -2,11 +2,6 @@
 
 本项目自身代码采用 **MIT**（见根目录 `LICENSE`）。以下部分来自第三方，需保留其署名与许可：
 
-## aramhex（MIT）
-
-`apps/qt/` 下的 Python + Qt 客户端代码来自 <https://github.com/czgreat/aramhex>，原始版权归其作者所有。
-许可证全文见 `apps/qt/LICENSE`；我们的改动记录见 `apps/qt/PROVENANCE.md`。
-
 ## aramhex-data（CC BY-NC 4.0）
 
 `apps/qt/lolhex/data/bundled/` 中的英雄 × 海克斯统计数据来自
