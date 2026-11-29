@@ -2,7 +2,7 @@
   "name": "mayhemkit",
   "version": "0.1.0",
   "private": true,
-  "description": "海克斯大乱斗助手（hexvv 的开源复刻与增强）",
+  "description": "海克斯大乱斗助手",
   "engines": {
     "node": ">=24"
   },
