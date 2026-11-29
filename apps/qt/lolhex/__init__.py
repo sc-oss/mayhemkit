@@ -1,4 +1,4 @@
-"""AramHex 海克斯大乱斗助手：屏幕识别 + 统计数据 + 腾讯官方资料。"""
+"""AramHex MayhemKit：屏幕识别 + 统计数据 + 腾讯官方资料。"""
 
 import os as _os
 from pathlib import Path as _Path

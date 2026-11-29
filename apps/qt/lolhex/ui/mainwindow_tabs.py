@@ -52,7 +52,7 @@ class MainWindow(QMainWindow):
         self._hero_id = None
         self._panel = None
 
-        self.setWindowTitle("海克斯大乱斗助手")
+        self.setWindowTitle("MayhemKit")
         self.resize(560, 780)
 
         central = QWidget()

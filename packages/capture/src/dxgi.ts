@@ -10,7 +10,7 @@ export interface DxgiCaptureOptions {
 
 /**
  * DXGI Desktop Duplication 采集客户端。
- * 与 hexvv-capture.exe 通过 stdio 文本协议通信：
+ * 与 mayhemkit-capture.exe 通过 stdio 文本协议通信：
  *   → "CAP x y w h\n"   返回一行 JSON 头 + RGBA 原始帧
  *   → "RELEASE\n"       释放桌面复制（省 GPU），下次自动重建
  */

@@ -22,7 +22,7 @@ export async function getAramhexDataset(patch = '16.23'): Promise<AramhexDataset
 
 function loadLocal(): AramhexDataset | null {
   const candidates = [
-    process.env.HEXVV_ARAMHEX_PATH,
+    process.env.MAYHEMKIT_ARAMHEX_PATH,
     join(process.cwd(), 'data/bundle/aramhex.json'),
     join(process.cwd(), '../../data/bundle/aramhex.json'),
   ].filter(Boolean) as string[]

@@ -30,7 +30,7 @@ export type DictKey =
 export type Dict = Record<DictKey, string>;
 
 export const zhCN: Dict = {
-  brand: "海克斯大乱斗助手",
+  brand: "MayhemKit",
   topAugments: "海克斯 TOP",
   topChampions: "英雄 TOP",
   winRate: "胜率",

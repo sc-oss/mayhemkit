@@ -1,4 +1,4 @@
-# AramHex 海克斯大乱斗助手
+# AramHex MayhemKit
 
 英雄联盟国服「海克斯大乱斗」桌面助手。官网：[aramhex.com](https://aramhex.com)
 

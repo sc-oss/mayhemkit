@@ -73,9 +73,9 @@ export function buildApp(options: BuildAppOptions = {}): ApiApp {
   });
 
   const dbPath =
-    options.dbPath ?? process.env.HEXVV_API_DB ?? path.resolve("./data/hexvv.db");
+    options.dbPath ?? process.env.MAYHEMKIT_API_DB ?? path.resolve("./data/mayhemkit.db");
   const store = new Store(dbPath);
-  const redeemCodes = options.redeemCodes ?? process.env.HEXVV_REDEEM_CODES ?? DEFAULT_REDEEM_CODES;
+  const redeemCodes = options.redeemCodes ?? process.env.MAYHEMKIT_REDEEM_CODES ?? DEFAULT_REDEEM_CODES;
   store.seedRedeemCodes(parseRedeemCodes(redeemCodes));
 
   const rateLimiter = new RateLimiter();

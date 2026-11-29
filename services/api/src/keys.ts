@@ -12,8 +12,8 @@ export interface KeyPair {
  * 生成时不会落盘，落盘由入口按需完成。
  */
 export function resolveKeys(opts: { publicKeyPem?: string; privateKeyPem?: string } = {}): KeyPair {
-  const envPrivate = process.env.HEXVV_LICENSE_PRIVATE_KEY;
-  const envPublic = process.env.HEXVV_LICENSE_PUBLIC_KEY;
+  const envPrivate = process.env.MAYHEMKIT_LICENSE_PRIVATE_KEY;
+  const envPublic = process.env.MAYHEMKIT_LICENSE_PUBLIC_KEY;
 
   const privateKeyPem = opts.privateKeyPem ?? envPrivate;
   const publicKeyPem = opts.publicKeyPem ?? envPublic;

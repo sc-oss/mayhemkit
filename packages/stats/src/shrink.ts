@@ -26,7 +26,7 @@ function clamp(n: number, lo: number, hi: number): number {
  * 层间方差 = 观察到的 (stageWR - aggregateWR) 方差 − 二项抽样方差。
  * 由剩余的真实方差反推 Beta 先验的样本量 r = p̄(1−p̄)/var，并夹取到安全区间。
  *
- * 与 hexvv 原版 main.js 的 za() 逻辑一致，这里做了参数化与注释。
+ * 与参考实现 main.js 的 za() 逻辑一致，这里做了参数化与注释。
  */
 export function estimatePrior(rows: ShrinkRow[]): number {
   const qualified = rows.filter((r) => r.games >= MIN_GAMES);

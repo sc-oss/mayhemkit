@@ -1,4 +1,4 @@
-// hexvv-capture.cpp — DXGI Desktop Duplication 采集子进程
+// mayhemkit-capture.cpp — DXGI Desktop Duplication 采集子进程
 //
 // 协议（stdin/stdout，stdout 为二进制模式）：
 //   输入:  CAP x y w h\n     抓取桌面矩形，返回一行 JSON 头 + w*h*4 字节 RGBA
@@ -6,7 +6,7 @@
 //   输出:  {"kind":"frame","width":w,"height":h,"channels":4,"luma":L,"fresh":B,"ms":M}\n<RGBA bytes>
 //
 // 编译（MSVC / Windows SDK）：
-//   cl /O2 /EHsc /std:c++17 hexvv-capture.cpp d3d11.lib dxgi.lib -o hexvv-capture.exe
+//   cl /O2 /EHsc /std:c++17 mayhemkit-capture.cpp d3d11.lib dxgi.lib -o mayhemkit-capture.exe
 //
 #include <windows.h>
 #include <d3d11.h>

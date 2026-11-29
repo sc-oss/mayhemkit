@@ -2,7 +2,7 @@
   "name": "mayhemkit",
   "version": "0.1.0",
   "private": true,
-  "description": "海克斯大乱斗助手",
+  "description": "MayhemKit",
   "engines": {
     "node": ">=24"
   },

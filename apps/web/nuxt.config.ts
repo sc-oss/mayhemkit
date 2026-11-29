@@ -6,7 +6,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: '海克斯大乱斗助手 · ARAM Mayhem Helper',
+      title: 'MayhemKit · ARAM Mayhem Helper',
       htmlAttrs: { lang: 'zh-CN' },
       meta: [
         { charset: 'utf-8' },
@@ -15,7 +15,7 @@ export default defineNuxtConfig({
         { name: 'color-scheme', content: 'dark' },
         {
           name: 'description',
-          content: '海克斯大乱斗助手 —— 基于数据的海克斯与出装推荐',
+          content: 'MayhemKit —— 基于数据的海克斯与出装推荐',
         },
       ],
     },

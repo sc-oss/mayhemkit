@@ -1,4 +1,4 @@
-﻿# PyInstaller 配置：海克斯大乱斗助手（onedir，无控制台窗口）。
+﻿# PyInstaller 配置：MayhemKit（onedir，无控制台窗口）。
 # 用法：pyinstaller packaging/lolhex.spec --noconfirm --distpath build/dist --workpath build/work
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
 import os

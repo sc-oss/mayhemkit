@@ -1,7 +1,7 @@
 import { buildApp } from "./app.js";
 import { persistPrivateKey, resolveKeys } from "./keys.js";
 
-const envPrivateKey = process.env.HEXVV_LICENSE_PRIVATE_KEY;
+const envPrivateKey = process.env.MAYHEMKIT_LICENSE_PRIVATE_KEY;
 
 const keys = resolveKeys();
 if (!envPrivateKey) {

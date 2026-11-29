@@ -213,7 +213,7 @@ def about_html() -> str:
     for c in cloud.community():  # 云控：QQ 群、B 站、赞助……
         label = escape(c["name"] + (" " + c["text"] if c.get("text") else ""))
         links.append(f"<a href='{escape(c['url'])}'>{label}</a>" if c.get("url") else label)
-    return (f"<b>AramHex 海克斯大乱斗助手</b> {__version__}{'（便携版）' if is_portable() else ''}<br>" + " · ".join(links) +
+    return (f"<b>AramHex MayhemKit</b> {__version__}{'（便携版）' if is_portable() else ''}<br>" + " · ".join(links) +
             "<br><span style='color:#777'>非官方工具，与腾讯、Riot Games 无关。</span>")
 
 
@@ -226,7 +226,7 @@ class MainWindow(QMainWindow):
         self._cand_ids: list = []
         self._panel_hero = None
         self._hint_shown = False
-        self.setWindowTitle(f"海克斯大乱斗助手 v{__version__}")
+        self.setWindowTitle(f"MayhemKit v{__version__}")
         self.setWindowIcon(app_icon())
         self.resize(700, 820)
         self.setMinimumSize(360, 260)
@@ -240,7 +240,7 @@ class MainWindow(QMainWindow):
         head = QHBoxLayout()
         logo = QLabel()
         logo.setPixmap(app_icon().pixmap(40, 40))
-        title = QLabel("<b style='font-size:17px'>海克斯大乱斗助手</b> "
+        title = QLabel("<b style='font-size:17px'>MayhemKit</b> "
                        f"<span style='font-size:13px;color:#555'>{__version__}</span>")
         head.addWidget(logo)
         head.addWidget(title, 1)
@@ -687,7 +687,7 @@ class MainWindow(QMainWindow):
     def _toast(self, text: str) -> None:
         tray = getattr(self, "tray", None)
         if tray:
-            tray.showMessage("海克斯大乱斗助手", text, app_icon(), 6000)
+            tray.showMessage("MayhemKit", text, app_icon(), 6000)
 
     def _notify_tick(self):
         """游戏外才出：攒下的公告/新版本提示、数据已更新的提示、关了自动更新时的「是否更新」。
@@ -1294,7 +1294,7 @@ class MainWindow(QMainWindow):
             self._hint_shown = True
             tray = getattr(self, "tray", None)
             if tray:
-                tray.showMessage("海克斯大乱斗助手", "助手仍在后台运行，右下角托盘图标可以重新打开或退出。",
+                tray.showMessage("MayhemKit", "助手仍在后台运行，右下角托盘图标可以重新打开或退出。",
                                  app_icon(), 4000)
 
 
@@ -1302,7 +1302,7 @@ class Tray(QSystemTrayIcon):
     def __init__(self, engine, window: MainWindow, overlay):
         super().__init__(app_icon())
         self.engine, self.window, self.overlay = engine, window, overlay
-        self.setToolTip(f"海克斯大乱斗助手 v{__version__}")
+        self.setToolTip(f"MayhemKit v{__version__}")
         m = QMenu()
         m.addAction("打开主界面", window.show_and_raise)
         m.addAction("重新识别", engine.rescan)
@@ -1340,7 +1340,7 @@ class Tray(QSystemTrayIcon):
     def _tooltip(self):
         s = self.engine.snapshot()
         h = s.get("hero")
-        self.setToolTip(f"海克斯大乱斗助手 v{__version__}\n" + PHASE_CN.get(s.get("phase"), "") +
+        self.setToolTip(f"MayhemKit v{__version__}\n" + PHASE_CN.get(s.get("phase"), "") +
                         (f"\n英雄：{h['name']}" if h else ""))
 
     def quit(self):

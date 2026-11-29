@@ -1,4 +1,4 @@
-# hexvv-capture 原生采集器
+# mayhemkit-capture 原生采集器
 
 DXGI Desktop Duplication 截屏子进程，供 `@mayhemkit/capture` 的 `DxgiCapture` 调用。
 相比 Electron `desktopCapturer`，它的优势是**低 CPU / 低延迟**，是原版的核心优化点之一。
@@ -8,7 +8,7 @@ DXGI Desktop Duplication 截屏子进程，供 `@mayhemkit/capture` 的 `DxgiCap
 方式一：直接用 `cl`（需要已进入 Visual Studio 开发者环境）：
 
 ```powershell
-cl /O2 /EHsc /std:c++17 hexvv-capture.cpp d3d11.lib dxgi.lib -Fe:hexvv-capture.exe
+cl /O2 /EHsc /std:c++17 mayhemkit-capture.cpp d3d11.lib dxgi.lib -Fe:mayhemkit-capture.exe
 ```
 
 方式二：CMake：
@@ -16,7 +16,7 @@ cl /O2 /EHsc /std:c++17 hexvv-capture.cpp d3d11.lib dxgi.lib -Fe:hexvv-capture.e
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
-# 产物在 build/Release/hexvv-capture.exe
+# 产物在 build/Release/mayhemkit-capture.exe
 ```
 
 ## 协议

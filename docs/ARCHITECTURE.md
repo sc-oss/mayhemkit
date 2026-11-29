@@ -46,13 +46,13 @@
 
 - `protocol.ts`：子进程 stdio 协议（`CAP x y w h` / `RELEASE`，帧头 JSON + RGBA）。
 - `dxgi.ts`：`DxgiCapture` 客户端（spawn + 流式解析）。
-- `native/hexvv-capture.cpp`：DXGI Desktop Duplication 采集器源码（`d3d11` + `IDXGIOutputDuplication`），含 DPI 感知、黑屏/冻结检测、RECT 裁剪、亮度估算。
+- `native/mayhemkit-capture.cpp`：DXGI Desktop Duplication 采集器源码（`d3d11` + `IDXGIOutputDuplication`），含 DPI 感知、黑屏/冻结检测、RECT 裁剪、亮度估算。
 
 ### 4. apps/client —— Electron 客户端
 
 主进程模块（`src/main/`）：
 
-- `lcu.ts`：发现（进程命令行 → lockfile → 2999 兜底）+ 本地 HTTPS 调用 + 配装写入（只替换 `uid` 前缀 `hexvv-` 的方案）+ 无边框一键切换。
+- `lcu.ts`：发现（进程命令行 → lockfile → 2999 兜底）+ 本地 HTTPS 调用 + 配装写入（只替换 `uid` 前缀 `mayhemkit-` 的方案）+ 无边框一键切换。
 - `capture.ts`：`desktopCapturer` 截屏 + `GetWindowRect`（PowerShell + user32）定位游戏窗口。
 - `recognizer.ts`：**可插拔识别器接口**。v1 为门禁 + PaddleOCR 适配器（可选依赖缺失时优雅降级）。
 - `data.ts`：统计数据查询（英雄战力、分轮次 TOP 海克斯）。
