@@ -3,7 +3,7 @@
 发版时 GitHub Actions 把新版本的文件清单和"会变的文件"推到本仓库的 updates 分支：
     manifest.json        {"schema_version": 1, "version", "encoding": "gzip", "files": {相对路径: {sha256, size}},
                           "patchable": [相对路径]}
-    files/<相对路径>.gz   patchable 里的文件（AramHex.exe、_internal/base_library.zip、_internal/lolhex/**）的 gzip 压缩版。
+    files/<相对路径>.gz   patchable 里的文件（MayhemKit.exe、_internal/base_library.zip、_internal/lolhex/**）的 gzip 压缩版。
                           jsDelivr 不给下 .exe（403），压缩后就可以；SHA-256 校验的是解压后的原文件。
     files/<相对路径>      原文件，给 1.0.3（只认原文件）从 GitHub 下载用
 下载顺序：云控配置的备用地址 → 官网 aramhex.com/u/<版本> → GitHub。1.1.7 起不再用 jsDelivr。
@@ -57,7 +57,7 @@ def sources_for(version: str) -> list[str]:
 
 SOURCES = sources_for("0")  # 只用作默认值的形状；实际按要更新到的版本取 sources_for(version)
 # 会随我们发版变化的文件；其余都是第三方库（Qt、OpenCV、识别模型……），变了就要完整安装包
-PATCHABLE_PREFIXES = ("AramHex.exe", "_internal/base_library.zip", "_internal/lolhex/")
+PATCHABLE_PREFIXES = ("MayhemKit.exe", "_internal/base_library.zip", "_internal/lolhex/")
 STAGING, BACKUP = "_update_new", "_update_old"
 ROLLBACK_INCOMPLETE = "update-rollback-incomplete.txt"  # 有这个文件就说明旧文件没全部还原，_update_old 不能删
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{1107079E-6C48-46FD-938D-04B1C3EA9A72}_is1"

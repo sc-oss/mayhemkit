@@ -48,10 +48,10 @@ def gh():
 
 
 def _release(base, version="9.9.9", digest=True, sums=False):
-    name = f"AramHex-Setup-{version}.exe"
+    name = f"MayhemKit-Setup-{version}.exe"
     assets = [{"name": name, "size": len(BODY), "browser_download_url": f"{base}/dl/{name}",
                **({"digest": "sha256:" + hashlib.sha256(BODY).hexdigest()} if digest else {})},
-              {"name": f"AramHex-Portable-{version}.zip", "size": 1, "browser_download_url": f"{base}/dl/p.zip"}]
+              {"name": f"MayhemKit-Portable-{version}.zip", "size": 1, "browser_download_url": f"{base}/dl/p.zip"}]
     if sums:
         assets.append({"name": "SHA256SUMS.txt", "size": 1, "browser_download_url": f"{base}/dl/SHA256SUMS.txt"})
     return {"tag_name": f"v{version}", "body": "修了一些问题", "html_url": f"{base}/release",

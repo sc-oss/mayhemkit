@@ -36,7 +36,7 @@ def lookup(riot_id: str, timeout: float = 10) -> dict:
         raise RankError(cfg.get("message") or "查询暂时关闭，请稍后再试")
     try:
         r = requests.get(cfg.get("api") or cloud.DEFAULT["rank"]["api"], params={"id": riot_id},
-                         headers={"X-AramHex": __version__, "User-Agent": f"aramhex/{__version__}"}, timeout=timeout)
+                         headers={"X-MayhemKit": __version__, "User-Agent": f"aramhex/{__version__}"}, timeout=timeout)
     except requests.RequestException:
         raise RankError("连不上查询服务，请稍后再试")
     try:

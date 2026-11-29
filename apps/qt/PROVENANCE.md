@@ -34,7 +34,7 @@ lolhex/
 ├─ engine.py            核心循环（识别/推荐/状态）
 ├─ recommend.py         海克斯推荐与评分
 ├─ rank.py / patch.py   排名、数据补丁
-├─ config.py            设置（%APPDATA%\AramHex\config.json）
+├─ config.py            设置（%APPDATA%\MayhemKit\config.json）
 ├─ cloud*.py / update.py 云控、更新
 ├─ data/                数据层（官方数据、静态数据、store）
 │  └─ bundled/          aramhex-data 快照（hero_augments/heroes/augments/...）

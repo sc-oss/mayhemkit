@@ -64,7 +64,7 @@ def test_refresh_tries_new_site_first_then_builtin(monkeypatch, home):
     tried = []
 
     def get(url, headers=None, **k):
-        tried.append((url, "X-AramHex-Id" in (headers or {})))
+        tried.append((url, "X-MayhemKit-Id" in (headers or {})))
         if url.startswith(NEW):
             raise cloud.requests.ConnectionError("down")
         return Resp({"site": {"urls": [NEW]}, "notice": {"id": "n1", "text": "老站"}})

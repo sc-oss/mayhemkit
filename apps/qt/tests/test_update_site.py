@@ -20,8 +20,8 @@ class Resp:
 
 @pytest.mark.site
 def test_site_gives_full_info(monkeypatch):
-    j = {"version": "1.0.1", "notes": "修复", "setup": {"name": "AramHex-Setup-1.0.1.exe", "sha256": SHA, "size": 5,
-                                                        "url": "https://github.com/x/AramHex-Setup-1.0.1.exe"}}
+    j = {"version": "1.0.1", "notes": "修复", "setup": {"name": "MayhemKit-Setup-1.0.1.exe", "sha256": SHA, "size": 5,
+                                                        "url": "https://github.com/x/MayhemKit-Setup-1.0.1.exe"}}
     monkeypatch.setattr(update.requests, "get", lambda url, **k: Resp(j))
     info = update.check("1.0.0", site="https://site/u/latest.json")
     assert info["version"] == "1.0.1" and info["sha256"] == SHA and info["url"].endswith(".exe") and not info["mirror"]

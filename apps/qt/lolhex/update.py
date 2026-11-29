@@ -3,7 +3,7 @@
     GET https://api.github.com/repos/<仓库>/releases/latest
       tag_name  版本（v1.2.3）
       body      更新说明
-      assets    AramHex-Setup-<版本>.exe（安装版）、AramHex-Portable-<版本>.zip（便携版）、SHA256SUMS.txt
+      assets    MayhemKit-Setup-<版本>.exe（安装版）、MayhemKit-Portable-<版本>.zip（便携版）、SHA256SUMS.txt
 
 安装包的 SHA-256 优先用 GitHub 给每个 asset 算的 digest（"sha256:..."），没有时读 SHA256SUMS.txt。
 下载后核对 SHA-256，不一致就删掉并报错。匿名接口每个 IP 每小时 60 次，启动、再次打开、每 30 分钟各查一次足够。
@@ -29,7 +29,7 @@ from . import GITHUB_REPO, MIRROR, RELEASES_PAGE, WEBSITE, cloud
 
 log = logging.getLogger(__name__)
 API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
-FILE_RE = re.compile(r"^AramHex-Setup-[0-9][0-9A-Za-z.\-]*\.exe$")
+FILE_RE = re.compile(r"^MayhemKit-Setup-[0-9][0-9A-Za-z.\-]*\.exe$")
 SUMS = "SHA256SUMS.txt"
 VERSION_MIRRORS: list[str] = []  # 1.1.7 起不用 jsDelivr；格式同旧版："<镜像>/@latest/lolhex/__init__.py"
 _VERSION = re.compile(r'^__version__\s*=\s*"([0-9][0-9A-Za-z.\-]*)"', re.M)

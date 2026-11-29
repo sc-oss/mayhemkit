@@ -213,7 +213,7 @@ def about_html() -> str:
     for c in cloud.community():  # 云控：QQ 群、B 站、赞助……
         label = escape(c["name"] + (" " + c["text"] if c.get("text") else ""))
         links.append(f"<a href='{escape(c['url'])}'>{label}</a>" if c.get("url") else label)
-    return (f"<b>AramHex MayhemKit</b> {__version__}{'（便携版）' if is_portable() else ''}<br>" + " · ".join(links) +
+    return (f"<b>MayhemKit</b> {__version__}{'（便携版）' if is_portable() else ''}<br>" + " · ".join(links) +
             "<br><span style='color:#777'>非官方工具，与腾讯、Riot Games 无关。</span>")
 
 
@@ -1083,7 +1083,7 @@ class MainWindow(QMainWindow):
         show_progress(self.update_progress, "下载完成，正在重启助手…", 1, 1)
         root = patch.install_root()
         try:
-            patch.launch_apply(root, changed, stale, self._update_info["version"], relaunch=str(root / "AramHex.exe"))
+            patch.launch_apply(root, changed, stale, self._update_info["version"], relaunch=str(root / "MayhemKit.exe"))
         except OSError as e:
             return self._update_failed(str(e))
         self.tray.quit()  # 退出让出文件；替换完自动重新打开

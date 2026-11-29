@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 
 KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NAME = "AramHex"
+NAME = "MayhemKit"
 
 
 def _command() -> str:

@@ -1,6 +1,6 @@
 ﻿"""运行配置与本地目录。
 
-配置文件：%APPDATA%\\AramHex\\config.json（可用环境变量 ARAMHEX_HOME 改目录）。
+配置文件：%APPDATA%\\MayhemKit\\config.json（可用环境变量 ARAMHEX_HOME 改目录）。
 便携版：程序目录里有 portable.txt 时，配置、日志和数据都放在程序目录的 userdata 下，不写 %APPDATA%。
 首次运行会写出默认值，之后手改即可；未知键保留不动。
 """

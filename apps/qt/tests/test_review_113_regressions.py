@@ -146,10 +146,10 @@ def test_download_rejects_staging_junction_escape(tmp_path, monkeypatch):
     monkeypatch.setattr("lolhex.data.http.fetch", lambda *a, **kw: calls.append(a) or b"isolated update fixture")
     try:
         with pytest.raises(patch.NeedFullInstall):
-            patch.download(manifest_with("AramHex.exe"), ["AramHex.exe"], app,
+            patch.download(manifest_with("MayhemKit.exe"), ["MayhemKit.exe"], app,
                            sources=["https://example.invalid"])
         assert marker.read_text(encoding="utf-8") == "untouched"
-        assert not (outside / "AramHex.exe").exists()
+        assert not (outside / "MayhemKit.exe").exists()
         assert calls == []
     finally:
         if sys.platform == "win32":

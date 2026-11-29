@@ -31,7 +31,7 @@ def cfg(*req):
 
 
 def test_redact():
-    t = logupload.redact(r"目录：C:\Users\zhangsan\AppData\Roaming\AramHex 查分 提莫队长#54321 对面 亚索#ABC12 GitHub #4 版本 #1234567",
+    t = logupload.redact(r"目录：C:\Users\zhangsan\AppData\Roaming\MayhemKit 查分 提莫队长#54321 对面 亚索#ABC12 GitHub #4 版本 #1234567",
                          "提莫队长#54321")
     assert "zhangsan" not in t and "提莫队长" not in t and "亚索" not in t
     assert r"C:\Users\<用户>\AppData" in t and "GitHub #4" in t and "#1234567" in t
@@ -42,11 +42,11 @@ def test_upload_only_when_named_and_once(tmp_path, monkeypatch):
     assert logupload.maybe_upload(s, cfg("ffffffffffffffff")) == [] and not sent   # 没点名本机
     assert logupload.maybe_upload(s, cfg(ID)) == [ID]
     url, body, headers = sent[0]
-    assert url == "https://aramhex.com/api/logs" and headers["X-AramHex-Id"] == ID
+    assert url == "https://aramhex.com/api/logs" and headers["X-MayhemKit-Id"] == ID
     assert "zhangsan" not in body and "DESKTOP-ABC123" not in body and "提莫队长" not in body and "启动" in body
     assert logupload.maybe_upload(s, cfg(ID)) == [] and len(sent) == 1               # 同一条只传一次
     assert logupload.maybe_upload(s, cfg(ID, ID + ":t2")) == [ID + ":t2"]             # 换个单号再传
-    assert sent[1][2]["X-AramHex-Ticket"] == "t2"
+    assert sent[1][2]["X-MayhemKit-Ticket"] == "t2"
     assert Settings.load(tmp_path / "config.json").extra["logs_sent"] == [ID, ID + ":t2"]
 
 

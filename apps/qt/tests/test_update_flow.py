@@ -52,7 +52,7 @@ def test_download_gives_up_when_slow(monkeypatch, tmp_path):
             yield b"x" * 1024
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(update.requests, "get", lambda url, **k: Resp(chunks=chunks(), length=10 ** 8))
-    info = {"file": "AramHex-Setup-9.exe", "url": "u", "sha256": "0" * 64, "size": 10 ** 8}
+    info = {"file": "MayhemKit-Setup-9.exe", "url": "u", "sha256": "0" * 64, "size": 10 ** 8}
     with pytest.raises(update.SlowDownload):
         update.download(info, folder=tmp_path)
     assert not (tmp_path / info["file"]).exists()
@@ -61,7 +61,7 @@ def test_download_gives_up_when_slow(monkeypatch, tmp_path):
 def test_download_ok_when_fast(monkeypatch, tmp_path):
     body = b"y" * 4096
     monkeypatch.setattr(update.requests, "get", lambda url, **k: Resp(chunks=[body], length=len(body)))
-    info = {"file": "AramHex-Setup-9.exe", "url": "u", "sha256": hashlib.sha256(body).hexdigest(), "size": len(body)}
+    info = {"file": "MayhemKit-Setup-9.exe", "url": "u", "sha256": hashlib.sha256(body).hexdigest(), "size": len(body)}
     assert update.download(info, folder=tmp_path).read_bytes() == body
 
 
@@ -95,7 +95,7 @@ def test_worker_offers_netdisk_on_failures(monkeypatch):
         raise update.SlowDownload("慢")
 
     def not_writable(*a, **k):
-        raise patch.NotWritable("C:/Program Files/AramHex")
+        raise patch.NotWritable("C:/Program Files/MayhemKit")
 
     assert "不能写入" in run(not_writable)[0][0]
     assert run(net_down) == [("更新文件下载失败。", {"setup": "https://pan/s"})]

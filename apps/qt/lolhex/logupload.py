@@ -222,9 +222,9 @@ def maybe_upload(settings, cfg: dict, timeout: float = 30) -> list[str]:
             try:
                 r = requests.post(url, data=body, timeout=timeout,
                                   headers=cloud.headers(url, **{"Content-Type": "application/gzip",
-                                                                "X-AramHex-Id": settings.install_id,
-                                                                "X-AramHex-Ticket": t.partition(":")[2],
-                                                                "X-AramHex-Version": __version__}))
+                                                                "X-MayhemKit-Id": settings.install_id,
+                                                                "X-MayhemKit-Ticket": t.partition(":")[2],
+                                                                "X-MayhemKit-Version": __version__}))
             except requests.RequestException as e:
                 log.info("上传日志失败（下次再试）：%s", e)
                 failed[t] = int(tries.get(t) or 0) + 1

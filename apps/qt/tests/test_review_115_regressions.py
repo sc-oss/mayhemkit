@@ -13,7 +13,7 @@ from lolhex.engine import Engine
 
 def test_incomplete_rollback_requires_installer_before_network(tmp_path, monkeypatch):
     (tmp_path / patch.ROLLBACK_INCOMPLETE).write_text("incomplete", encoding="utf-8")
-    backup = tmp_path / patch.BACKUP / "AramHex.exe"
+    backup = tmp_path / patch.BACKUP / "MayhemKit.exe"
     backup.parent.mkdir()
     backup.write_bytes(b"only original copy")
     monkeypatch.setattr(patch, "fetch_manifest", lambda *a, **k: pytest.fail("must not download"))
@@ -89,13 +89,13 @@ def test_apply_updates_only_matching_installed_copy(tmp_path, monkeypatch, porta
     import winreg
 
     # 每个用例只使用独立的临时键，不触碰真实卸载信息。
-    key_path = "Software\\AramHexTest-" + uuid.uuid4().hex
+    key_path = "Software\\MayhemKitTest-" + uuid.uuid4().hex
     monkeypatch.setattr(patch, "UNINSTALL_KEY", key_path)
     root = tmp_path / "应用 目录"
     root.mkdir()
-    (root / "AramHex.exe").write_bytes(b"old")
+    (root / "MayhemKit.exe").write_bytes(b"old")
     (root / patch.STAGING).mkdir()
-    (root / patch.STAGING / "AramHex.exe").write_bytes(b"new")
+    (root / patch.STAGING / "MayhemKit.exe").write_bytes(b"new")
     if portable:
         (root / "portable.txt").write_bytes(b"")
     try:
@@ -107,8 +107,8 @@ def test_apply_updates_only_matching_installed_copy(tmp_path, monkeypatch, porta
         # launch_apply 必须等待已经退出的 PID，不能误结束测试进程。
         child = subprocess.Popen([sys.executable, "-c", "pass"])
         child.wait(timeout=10)
-        patch.launch_apply(root, ["AramHex.exe"], [], "1.1.5", pid=child.pid, wait=True)
-        assert (root / "AramHex.exe").read_bytes() == b"new"
+        patch.launch_apply(root, ["MayhemKit.exe"], [], "1.1.5", pid=child.pid, wait=True)
+        assert (root / "MayhemKit.exe").read_bytes() == b"new"
         assert not (root / "update-failed.txt").exists()
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path) as key:
             assert winreg.QueryValueEx(key, "DisplayVersion")[0] == expected

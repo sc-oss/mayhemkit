@@ -48,7 +48,7 @@ def test_rank_lookup_paths(monkeypatch):
         return Resp({"error": "没有查到"}, 404)
     monkeypatch.setattr(rank.requests, "get", get)
     res = rank.lookup("a#1")
-    assert calls[0]["X-AramHex"] and rank.describe(res).startswith("前 3.1%（高分）· 艾欧尼亚") and "截至 10-16" in rank.describe(res)
+    assert calls[0]["X-MayhemKit"] and rank.describe(res).startswith("前 3.1%（高分）· 艾欧尼亚") and "截至 10-16" in rank.describe(res)
     for rid, msg in (("slow#1", "一分钟"), ("down#1", "暂时不可用"), ("x#1", "没有查到"), ("没编号", "名字#编号")):
         with pytest.raises(rank.RankError, match=msg):
             rank.lookup(rid)
@@ -115,7 +115,7 @@ def test_install_id_sent_only_when_enabled(monkeypatch, tmp_path):
     cloud.refresh()
     cloud.set_install_id(None)
     cloud.refresh()
-    assert seen[0]["X-AramHex-Id"] == s.install_id and "X-AramHex-Id" not in seen[1]
+    assert seen[0]["X-MayhemKit-Id"] == s.install_id and "X-MayhemKit-Id" not in seen[1]
     assert seen[1]["User-Agent"].startswith("aramhex/")
 
 
@@ -157,14 +157,14 @@ def test_headers_version_everywhere_id_only_to_own_site(monkeypatch):
     from lolhex import WEBSITE, __version__
     monkeypatch.setattr(cloud, "_install_id", "abcd1234abcd1234")
     own = cloud.headers(f"{WEBSITE}/u/data/latest.json")
-    assert own["User-Agent"] == f"aramhex/{__version__}" and own["X-AramHex-Id"] == "abcd1234abcd1234"
+    assert own["User-Agent"] == f"aramhex/{__version__}" and own["X-MayhemKit-Id"] == "abcd1234abcd1234"
     for other in ("https://raw.githubusercontent.com/x/latest.json", "https://cdn.jsdelivr.net/gh/x", "",
                   "https://aramhex.com.evil.example/u/"):
         h = cloud.headers(other)
-        assert h["User-Agent"] == f"aramhex/{__version__}" and "X-AramHex-Id" not in h
+        assert h["User-Agent"] == f"aramhex/{__version__}" and "X-MayhemKit-Id" not in h
     assert cloud.headers(f"{WEBSITE}/u/x", Range="bytes=0-9")["Range"] == "bytes=0-9"
     monkeypatch.setattr(cloud, "_install_id", None)
-    assert "X-AramHex-Id" not in cloud.headers(f"{WEBSITE}/u/data/latest.json")
+    assert "X-MayhemKit-Id" not in cloud.headers(f"{WEBSITE}/u/data/latest.json")
 
 
 def test_data_sync_sends_version_header(monkeypatch, tmp_path):
@@ -180,4 +180,4 @@ def test_data_sync_sends_version_header(monkeypatch, tmp_path):
         except public.requests.ConnectionError:
             pass
     assert all(h["User-Agent"] == f"aramhex/{__version__}" for _, h in seen)
-    assert seen[0][1].get("X-AramHex-Id") and "X-AramHex-Id" not in seen[1][1]
+    assert seen[0][1].get("X-MayhemKit-Id") and "X-MayhemKit-Id" not in seen[1][1]

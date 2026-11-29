@@ -96,7 +96,7 @@ def headers(url: str = "", **extra) -> dict:
     GitHub、jsDelivr 等别人的服务器只带版本号。"""
     h = {"User-Agent": f"aramhex/{__version__}", **extra}
     if _install_id and own(url):
-        h["X-AramHex-Id"] = _install_id  # 只用来数「同一台电脑是不是一直在用」
+        h["X-MayhemKit-Id"] = _install_id  # 只用来数「同一台电脑是不是一直在用」
     return h
 
 

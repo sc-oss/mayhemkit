@@ -1,4 +1,4 @@
-# AramHex MayhemKit
+# MayhemKit
 
 英雄联盟国服「海克斯大乱斗」桌面助手。官网：[aramhex.com](https://aramhex.com)
 
@@ -15,12 +15,12 @@
 
 - 官网：[aramhex.com](https://aramhex.com)
 - GitHub：[Releases](https://github.com/czgreat/aramhex/releases)
-  - `AramHex-Setup-<版本>.exe`：安装版，可以在软件里一键更新
-  - `AramHex-Portable-<版本>.zip`：便携版，解压就能用
+  - `MayhemKit-Setup-<版本>.exe`：安装版，可以在软件里一键更新
+  - `MayhemKit-Portable-<版本>.zip`：便携版，解压就能用
 
 游戏要设成**无边框**或**窗口化**。Windows 提示「已保护你的电脑」时，点「更多信息」→「仍要运行」。
 
-排查问题时，可在 `AramHex.exe` 旁或数据目录里放一个空的 `debug.txt`，从托盘退出后重新打开。它只是调试开关，日志写在数据目录的 `aramhex.log`：便携版是程序旁的 `userdata`，安装版是 `%APPDATA%\AramHex`。请确认文件不是 `debug.txt.txt`；删除标记并重启可关闭调试。
+排查问题时，可在 `MayhemKit.exe` 旁或数据目录里放一个空的 `debug.txt`，从托盘退出后重新打开。它只是调试开关，日志写在数据目录的 `aramhex.log`：便携版是程序旁的 `userdata`，安装版是 `%APPDATA%\MayhemKit`。请确认文件不是 `debug.txt.txt`；删除标记并重启可关闭调试。
 
 调试模式会额外保存选英雄和海克斯选择截图，比较游戏性能时先不要开启。
 

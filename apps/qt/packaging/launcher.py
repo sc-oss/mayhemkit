@@ -13,7 +13,7 @@ DOWNLOAD_PAGE = "https://aramhex.com/#download"
 
 
 def _crash_log(text: str) -> str:
-    base = os.environ.get("ARAMHEX_HOME") or os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "AramHex")
+    base = os.environ.get("ARAMHEX_HOME") or os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "MayhemKit")
     if os.path.isfile(os.path.join(os.path.dirname(sys.executable), "portable.txt")):
         base = os.path.join(os.path.dirname(sys.executable), "userdata")
     try:
